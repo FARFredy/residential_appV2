@@ -12,6 +12,17 @@ import PorterDashboard from './pages/PorterDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
 
+// Nuevas Páginas FASE 3
+// Portero
+import PorterVisitors from './pages/PorterVisitors'
+import PorterPackages from './pages/PorterPackages'
+// Residente
+import ResidentPayments from './pages/ResidentPayments'
+import ResidentAreas from './pages/ResidentAreas'
+// Admin
+import AdminUsers from './pages/AdminUsers'
+import AdminAnnouncements from './pages/AdminAnnouncements'
+
 /**
  * Componente principal de la aplicación
  */
@@ -93,6 +104,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         {/* Protected Routes */}
+        {/* Residente */}
         <Route
           path="/resident"
           element={
@@ -102,6 +114,24 @@ function App() {
           }
         />
         <Route
+          path="/resident/payments"
+          element={
+            <ProtectedRoute allowedRoles="resident">
+              <ResidentPayments />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/resident/areas"
+          element={
+            <ProtectedRoute allowedRoles="resident">
+              <ResidentAreas />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Portero */}
+        <Route
           path="/porter"
           element={
             <ProtectedRoute allowedRoles="porter">
@@ -110,7 +140,49 @@ function App() {
           }
         />
         <Route
+          path="/porter/visitors"
+          element={
+            <ProtectedRoute allowedRoles="porter">
+              <PorterVisitors />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/porter/packages"
+          element={
+            <ProtectedRoute allowedRoles="porter">
+              <PorterPackages />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Administrador */}
+        <Route
           path="/admin"
+          element={
+            <ProtectedRoute allowedRoles="admin">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles="admin">
+              <AdminUsers />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/announcements"
+          element={
+            <ProtectedRoute allowedRoles="admin">
+              <AdminAnnouncements />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/payments"
           element={
             <ProtectedRoute allowedRoles="admin">
               <AdminDashboard />

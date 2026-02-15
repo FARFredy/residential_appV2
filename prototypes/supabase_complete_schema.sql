@@ -31,6 +31,7 @@ CREATE TABLE public.users (
   phone TEXT,
   role VARCHAR(50) NOT NULL CHECK (role IN ('resident', 'porter', 'admin')),
   building_id UUID, -- Se llenará después de crear tabla buildings
+  unit_id UUID,     -- Relación directa con el apartamento (para residentes)
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -83,6 +84,11 @@ CREATE TABLE public.units (
 -- Índices para units
 CREATE INDEX idx_units_building_id ON public.units(building_id);
 CREATE INDEX idx_units_number ON public.units(number);
+
+-- Agregar foreign key de users a units
+ALTER TABLE public.users 
+ADD CONSTRAINT fk_users_unit 
+FOREIGN KEY (unit_id) REFERENCES public.units(id) ON DELETE SET NULL;
 
 -- ============================================
 -- TABLA 4: PAYMENTS (pagos de residentes)
