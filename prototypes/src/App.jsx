@@ -6,6 +6,7 @@ import ProtectedRoute from './components/shared/ProtectedRoute'
 
 // Páginas
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import ResidentDashboard from './pages/ResidentDashboard'
 import PorterDashboard from './pages/PorterDashboard'
 import AdminDashboard from './pages/AdminDashboard'
@@ -13,54 +14,37 @@ import NotFound from './pages/NotFound'
 
 /**
  * Componente principal de la aplicación
- * 
- * Responsabilidades:
- * 1. Configurar React Router para navegación
- * 2. Definir todas las rutas de la aplicación
- * 3. Proteger rutas según roles
- * 4. Verificar sesión activa al cargar la app
- * 
- * Flujo de autenticación:
- * - Usuario no logueado → redirige a /login
- * - Usuario logueado como resident → accede a /resident
- * - Usuario logueado como porter → accede a /porter
- * - Usuario logueado como admin → accede a /admin
  */
 function App() {
   const { login, isAuthenticated } = useAuthStore()
   const [loading, setLoading] = useState(true)
 
-  /**
-   * Verificar si hay una sesión activa al cargar la app
-   * 
-   * ¿Por qué useEffect?
-   * - Se ejecuta una sola vez cuando carga la app
-   * - Verifica si el usuario ya estaba logueado anteriormente
-   * - Restaura la sesión automáticamente
-   */
   useEffect(() => {
+    // Verificar si hay una sesión activa al cargar la app
     const checkSession = async () => {
       try {
-        // 1. Obtener sesión actual de Supabase
-        const { data: { session } } = await supabase.auth.getSession()
+        const { data: { session }, error } = await supabase.auth.getSession()
+
+        if (error) {
+          console.error('Error al verificar sesión:', error)
+          setLoading(false)
+          return
+        }
 
         if (session?.user) {
-          // 2. Obtener el rol del usuario desde la BD
-          const { data: userData, error } = await supabase
+          // Obtener rol del usuario desde la tabla users
+          const { data: userData } = await supabase
             .from('users')
             .select('role')
             .eq('id', session.user.id)
             .single()
 
-          if (error) {
-            console.warn('No se pudo obtener el rol del usuario, usando "resident" por defecto')
-            login(session.user, 'resident')
-          } else {
-            login(session.user, userData.role)
+          if (userData) {
+            login(session.user, userData.role || 'resident')
           }
         }
       } catch (error) {
-        console.error('Error al verificar sesión:', error)
+        console.error('Error en checkSession:', error)
       } finally {
         setLoading(false)
       }
@@ -68,34 +52,22 @@ function App() {
 
     checkSession()
 
-    // 3. Escuchar cambios en el estado de autenticación
+    // Escuchar cambios en la autenticación
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        // Usuario inició sesión en otra pestaña
-        supabase
-          .from('users')
-          .select('role')
-          .eq('id', session.user.id)
-          .single()
-          .then(({ data }) => {
-            login(session.user, data?.role || 'resident')
-          })
+      if (!session) {
+        useAuthStore.getState().logout()
       }
     })
 
-    // Cleanup: cancelar suscripción al desmontar
-    return () => {
-      subscription?.unsubscribe()
-    }
+    return () => subscription.unsubscribe()
   }, [login])
 
-  // Mostrar pantalla de carga mientras verifica la sesión
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando...</p>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-purple-500 border-t-transparent"></div>
+          <p className="mt-4 text-gray-600 font-medium">Cargando...</p>
         </div>
       </div>
     )
@@ -104,20 +76,23 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* RUTA RAÍZ - Redirige según autenticación */}
+        {/* Root Route - Redirect based on auth */}
         <Route
           path="/"
           element={
-            isAuthenticated
-              ? <Navigate to={`/${useAuthStore.getState().role}`} replace />
-              : <Navigate to="/login" replace />
+            isAuthenticated ? (
+              <Navigate to={`/${useAuthStore.getState().role}`} replace />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
-        {/* RUTA PÚBLICA - Login */}
+        {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-        {/* RUTAS PROTEGIDAS - Residente */}
+        {/* Protected Routes */}
         <Route
           path="/resident"
           element={
@@ -126,8 +101,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* RUTAS PROTEGIDAS - Portero */}
         <Route
           path="/porter"
           element={
@@ -136,8 +109,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* RUTAS PROTEGIDAS - Administrador */}
         <Route
           path="/admin"
           element={
@@ -147,7 +118,7 @@ function App() {
           }
         />
 
-        {/* RUTA 404 - Página no encontrada */}
+        {/* 404 Route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
@@ -155,4 +126,3 @@ function App() {
 }
 
 export default App
-
