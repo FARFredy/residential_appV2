@@ -1,20 +1,70 @@
+import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../services/supabaseClient'
 
-/**
- * Dashboard para Residentes
- * 
- * Esta es una versión placeholder (básica) del dashboard.
- * En FASE 2 agregaremos funcionalidades como:
- * - Información del apartamento
- * - Historial de pagos
- * - Citófono
- * - Reserva de áreas comunes
- */
 export default function ResidentDashboard() {
     const { user, logout } = useAuth()
     const navigate = useNavigate()
+    const [unitData, setUnitData] = useState(null)
+    const [payments, setPayments] = useState([])
+    const [announcements, setAnnouncements] = useState([])
+    const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+        loadResidentData()
+    }, [user?.id])
+
+    const loadResidentData = async () => {
+        try {
+            // Obtener datos del edificio del residente
+            const { data: userData } = await supabase
+                .from('users')
+                .select('building_id')
+                .eq('id', user.id)
+                .single()
+
+            if (!userData?.building_id) {
+                setLoading(false)
+                return
+            }
+
+            // Obtener unidades del edificio (para simplificar, asignamos la primera)
+            const { data: unitsData } = await supabase
+                .from('units')
+                .select('*')
+                .eq('building_id', userData.building_id)
+                .limit(1)
+
+            if (unitsData?.length > 0) {
+                const unit = unitsData[0]
+                setUnitData(unit)
+
+                // Obtener pagos de esta unidad
+                const { data: paymentsData } = await supabase
+                    .from('payments')
+                    .select('*')
+                    .eq('unit_id', unit.id)
+                    .order('created_at', { ascending: false })
+
+                setPayments(paymentsData || [])
+            }
+
+            // Obtener comunicados del edificio
+            const { data: announcementsData } = await supabase
+                .from('announcements')
+                .select('*')
+                .eq('building_id', userData.building_id)
+                .order('published_at', { ascending: false })
+                .limit(5)
+
+            setAnnouncements(announcementsData || [])
+        } catch (error) {
+            console.error('Error loading data:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const handleLogout = async () => {
         await supabase.auth.signOut()
@@ -22,70 +72,133 @@ export default function ResidentDashboard() {
         navigate('/login')
     }
 
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center h-screen">
+                <p className="text-xl">Cargando datos...</p>
+            </div>
+        )
+    }
+
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gray-100">
             {/* Header */}
             <header className="bg-white shadow">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <div className="container mx-auto px-4 py-4 flex justify-between items-center">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Portal Residente</h1>
-                        <p className="text-sm text-gray-600">Bienvenido, {user?.email}</p>
+                        <h1 className="text-2xl font-bold text-gray-800">Mi Portal</h1>
+                        <p className="text-sm text-gray-600">Bienvenido, {user?.name}</p>
                     </div>
-                    <button
-                        onClick={handleLogout}
-                        className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
-                    >
-                        Cerrar Sesión
-                    </button>
+                    <div className="flex items-center gap-4">
+                        <span className="text-gray-700">{user?.email}</span>
+                        <button
+                            onClick={handleLogout}
+                            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
+                        >
+                            Salir
+                        </button>
+                    </div>
                 </div>
             </header>
 
-            {/* Contenido principal */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {/* Tarjeta: Mi Unidad */}
-                    <div className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition">
-                        <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-semibold text-gray-900">Mi Unidad</h3>
-                            <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                            </svg>
+            {/* Contenido */}
+            <main className="container mx-auto p-4">
+                {/* Mi Unidad */}
+                {unitData && (
+                    <div className="bg-white rounded-lg shadow p-6 mb-6">
+                        <h2 className="text-2xl font-bold mb-4">🏠 Mi Unidad</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <p className="text-gray-600 text-sm">Apartamento</p>
+                                <p className="text-2xl font-bold text-gray-800">{unitData.number}</p>
+                            </div>
+                            <div>
+                                <p className="text-gray-600 text-sm">Torre</p>
+                                <p className="text-2xl font-bold text-gray-800">{unitData.tower || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <p className="text-gray-600 text-sm">Propietario</p>
+                                <p className="text-lg font-bold text-gray-800">{unitData.owner_name}</p>
+                            </div>
                         </div>
-                        <p className="text-gray-600">Apartamento 101</p>
-                        <p className="text-sm text-gray-500">Torre A</p>
                     </div>
+                )}
 
-                    {/* Tarjeta: Pagos */}
-                    <div className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition">
-                        <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-semibold text-gray-900">Pagos</h3>
-                            <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                            </svg>
+                {/* Mis Pagos */}
+                <div className="bg-white rounded-lg shadow p-6 mb-6">
+                    <h2 className="text-2xl font-bold mb-4">💳 Mis Pagos</h2>
+                    {payments.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full">
+                                <thead className="bg-gray-100">
+                                    <tr>
+                                        <th className="p-3 text-left">Descripción</th>
+                                        <th className="p-3 text-left">Monto</th>
+                                        <th className="p-3 text-left">Estado</th>
+                                        <th className="p-3 text-left">Fecha Vencimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {payments.map((payment) => (
+                                        <tr key={payment.id} className="border-t">
+                                            <td className="p-3">{payment.description}</td>
+                                            <td className="p-3 font-bold">${payment.amount}</td>
+                                            <td className="p-3">
+                                                <span className={`px-3 py-1 rounded-full text-sm font-semibold ${payment.status === 'paid' ? 'bg-green-100 text-green-800' :
+                                                        payment.status === 'overdue' ? 'bg-red-100 text-red-800' :
+                                                            'bg-yellow-100 text-yellow-800'
+                                                    }`}>
+                                                    {payment.status === 'paid' ? '✓ Pagado' :
+                                                        payment.status === 'overdue' ? '⚠ Vencido' :
+                                                            '⏳ Pendiente'}
+                                                </span>
+                                            </td>
+                                            <td className="p-3">{new Date(payment.due_date).toLocaleDateString('es-ES')}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
-                        <p className="text-2xl font-bold text-gray-900">$0.00</p>
-                        <p className="text-sm text-green-600">Al día</p>
-                    </div>
-
-                    {/* Tarjeta: Reservas */}
-                    <div className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition">
-                        <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-semibold text-gray-900">Reservas</h3>
-                            <svg className="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                        </div>
-                        <p className="text-gray-600">Sin reservas activas</p>
-                        <button className="mt-2 text-sm text-blue-600 hover:underline">Reservar área común</button>
-                    </div>
+                    ) : (
+                        <p className="text-gray-600">No tienes pagos registrados</p>
+                    )}
                 </div>
 
-                {/* Mensaje informativo */}
-                <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p className="text-blue-800">
-                        <strong>🚧 En construcción:</strong> Este es un dashboard básico (FASE 1).
-                        Las funcionalidades completas se agregarán en FASE 2.
-                    </p>
+                {/* Comunicados */}
+                <div className="bg-white rounded-lg shadow p-6">
+                    <h2 className="text-2xl font-bold mb-4">📢 Comunicados</h2>
+                    {announcements.length > 0 ? (
+                        <div className="space-y-4">
+                            {announcements.map((announcement) => (
+                                <div key={announcement.id} className="border-l-4 border-blue-500 pl-4 py-2">
+                                    <h3 className="font-bold text-gray-800">{announcement.title}</h3>
+                                    <p className="text-gray-600 text-sm mt-1">{announcement.content}</p>
+                                    <p className="text-xs text-gray-400 mt-2">
+                                        {new Date(announcement.published_at).toLocaleDateString('es-ES')}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-gray-600">No hay comunicados</p>
+                    )}
+                </div>
+
+                {/* Opciones Rápidas */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                    {[
+                        { title: 'Reservar Área', icon: '📅', color: 'blue' },
+                        { title: 'Citófono', icon: '📞', color: 'green' },
+                        { title: 'Perfil', icon: '👤', color: 'purple' },
+                    ].map((item) => (
+                        <button
+                            key={item.title}
+                            className={`bg-white rounded-lg shadow p-6 hover:shadow-lg transition text-left`}
+                        >
+                            <div className="text-4xl mb-2">{item.icon}</div>
+                            <h3 className="font-bold text-lg text-gray-800">{item.title}</h3>
+                        </button>
+                    ))}
                 </div>
             </main>
         </div>
