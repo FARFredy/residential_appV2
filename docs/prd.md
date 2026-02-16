@@ -112,48 +112,48 @@ La aplicación debe satisfacer las necesidades de cuatro tipos principales de us
 
 #### Requerimientos P0 (Esenciales)
 
-1. **Autenticación y Gestión de Usuarios**
-   - Sistema de registro e inicio de sesión para diferentes tipos de usuarios
-   - Verificación de identidad para residentes y copropietarios
-   - Perfil de usuario con información personal y de contacto
+1. **Autenticación y Gestión de Usuarios** `[COMPLETADO - PROTOTIPO]`
+   - Sistema de registro e inicio de sesión para diferentes tipos de usuarios ✅
+   - Verificación de identidad para residentes y copropietarios ⚠️
+   - Perfil de usuario con información personal y de contacto ✅
 
-2. **Gestión de Pagos**
-   - Generación y envío digital de cuentas de cobro
-   - Notificaciones push de pagos pendientes
-   - Integración con PSE para pagos directos
-   - Dashboard de estado de cuenta para residentes
+2. **Gestión de Pagos** `[COMPLETADO - PROTOTIPO]`
+   - Generación y envío digital de cuentas de cobro ✅
+   - Notificaciones push de pagos pendientes ✅
+   - Integración con PSE para pagos directos (Simulado en prototipo) ⚠️
+   - Dashboard de estado de cuenta para residentes ✅
 
-3. **Citofonía Virtual**
-   - Comunicación bidireccional entre portería y residentes
-   - Registro de llamadas y notificaciones
-   - Autorización remota de visitantes
+3. **Citofonía Virtual** `[PARCIAL - PROTOTIPO]`
+   - Comunicación bidireccional entre portería y residentes (Interfaz de registro) ✅
+   - Registro de llamadas y notificaciones ✅
+   - Autorización remota de visitantes ✅
 
-4. **Panel Administrativo**
-   - Dashboard con indicadores clave para administradores
-   - Herramientas de gestión de cartera
-   - Sistema para envío masivo de comunicados
+4. **Panel Administrativo** `[COMPLETADO - PROTOTIPO]`
+   - Dashboard con indicadores clave para administradores ✅
+   - Herramientas de gestión de cartera ✅
+   - Sistema para envío masivo de comunicados ✅
 
 #### Requerimientos P1 (Importantes)
 
-5. **Medios de Recaudo Adicionales**
+5. **Medios de Recaudo Adicionales** `[PENDIENTE]`
    - Pago mediante códigos QR
    - Integración con billeteras digitales (Nequi, Daviplata)
    - Recaudos en efectivo con registro en app
 
-6. **Comunicación Comunitaria**
+6. **Comunicación Comunitaria** `[PENDIENTE]`
    - Foro de discusión para temas comunitarios
    - Sistema de votaciones para decisiones colectivas
    - Directorio de residentes (opt-in)
 
-7. **Gestión de Zonas Comunes**
-   - Calendario de disponibilidad
-   - Sistema de reserva
-   - Pago de tarifas especiales
+7. **Gestión de Zonas Comunes** `[PARCIAL - PROTOTIPO]`
+   - Calendario de disponibilidad ⚠️
+   - Sistema de reserva ⚠️
+   - Pago de tarifas especiales ⚠️
 
-8. **Gestión de Paquetería y Correspondencia**
-   - Registro fotográfico de paquetes recibidos
-   - Notificaciones de llegada de correspondencia
-   - Historial de entregas
+8. **Gestión de Paquetería y Correspondencia** `[COMPLETADO - PROTOTIPO]`
+   - Registro fotográfico de paquetes recibidos ✅
+   - Notificaciones de llegada de correspondencia ✅
+   - Historial de entregas ✅
 
 #### Requerimientos P2 (Deseables)
 

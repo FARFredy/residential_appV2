@@ -12,31 +12,20 @@ Después de analizar detalladamente los requisitos del producto para la aplicaci
 4. **Escalabilidad**: El sistema debe funcionar tanto para pequeñas como grandes unidades residenciales.
 5. **Personalización**: Múltiples perfiles de usuario con necesidades específicas.
 
-### Marco Tecnológico Propuesto
+#### Marco Tecnológico Propuesto
 
-#### Frontend
-- **Framework Principal**: React Native
-  - Justificación: Permite desarrollo multiplataforma con experiencia nativa, acelerando el desarrollo y mantenimiento.
-  - Complementos: React Navigation para la navegación entre pantallas.
+> [!NOTE]
+> El proyecto se está ejecutando en fases. La **Fase 1 (Actual)** se centra en un **Prototipo Web Funcional** para validación rápida de lógica y UX.
 
-- **Bibliotecas UI**:
-  - React Native Paper: Para componentes UI con Material Design adaptable.
-  - React Native Elements: Para componentes adicionales y personalizables.
+**Fase 1 (Prototipo Web):**
+- **Frontend**: React (Vite) + Tailwind CSS.
+- **Backend / DB**: Supabase (PostgreSQL) para autenticación, base de datos y tiempo real.
+- **Hosting**: Vercel / Netlify.
 
-- **Estado de la Aplicación**:
-  - Redux/Redux Toolkit: Para la gestión global del estado.
-  - React Query: Para la gestión eficiente de datos remotos y caché.
-
-#### Backend
-- **Plataforma Principal**: Node.js con Express.js
-  - Justificación: Excelente para APIs RESTful y soporte de WebSockets.
-
-- **Comunicación en Tiempo Real**:
-  - Socket.IO: Para la funcionalidad de citofonía virtual y notificaciones en tiempo real.
-
-- **Base de Datos**:
-  - MongoDB: Base de datos principal para información de usuarios, propiedades, etc.
-  - Redis: Para cacheo y gestión de sesiones.
+**Fase de Producción (Roadmap):**
+- **Frontend**: React Native.
+- **Backend**: Node.js con Express.js.
+- **Base de Datos**: MongoDB + Redis.
 
 - **Autenticación**:
   - JWT (JSON Web Tokens): Para autenticación segura.

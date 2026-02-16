@@ -4,38 +4,21 @@ import { supabase } from './services/supabaseClient'
 import { useAuthStore } from './stores/authStore'
 import ProtectedRoute from './components/shared/ProtectedRoute'
 
-// Páginas
+// Páginas Base
 import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
 import ResidentDashboard from './pages/ResidentDashboard'
 import PorterDashboard from './pages/PorterDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import NotFound from './pages/NotFound'
 
-// Nuevas Páginas FASE 3
-// Portero
-import PorterVisitors from './pages/PorterVisitors'
-import PorterPackages from './pages/PorterPackages'
-// Residente
-import ResidentPayments from './pages/ResidentPayments'
-import ResidentAreas from './pages/ResidentAreas'
-// Admin
-import AdminUsers from './pages/AdminUsers'
-import AdminAnnouncements from './pages/AdminAnnouncements'
-
-/**
- * Componente principal de la aplicación
- */
 function App() {
   const { login, isAuthenticated } = useAuthStore()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Verificar si hay una sesión activa al cargar la app
     const checkSession = async () => {
       try {
         const { data: { session }, error } = await supabase.auth.getSession()
-
         if (error) {
           console.error('Error al verificar sesión:', error)
           setLoading(false)
@@ -43,15 +26,19 @@ function App() {
         }
 
         if (session?.user) {
-          // Obtener rol del usuario desde la tabla users
+          // Obtener rol y nombre del usuario desde la tabla users
           const { data: userData } = await supabase
             .from('users')
-            .select('role')
+            .select('role, full_name')
             .eq('id', session.user.id)
             .single()
 
           if (userData) {
-            login(session.user, userData.role || 'resident')
+            const enrichedUser = {
+              ...session.user,
+              name: userData.full_name || 'Usuario'
+            }
+            login(enrichedUser, userData.role || 'resident')
           }
         }
       } catch (error) {
@@ -63,7 +50,6 @@ function App() {
 
     checkSession()
 
-    // Escuchar cambios en la autenticación
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
         useAuthStore.getState().logout()
@@ -87,7 +73,6 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Root Route - Redirect based on auth */}
         <Route
           path="/"
           element={
@@ -99,90 +84,30 @@ function App() {
           }
         />
 
-        {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/register" element={<Navigate to="/login" replace />} />
 
-        {/* Protected Routes */}
-        {/* Residente */}
+        {/* Dashboards con Rutas Anidadas */}
         <Route
-          path="/resident"
+          path="/resident/*"
           element={
             <ProtectedRoute allowedRoles="resident">
               <ResidentDashboard />
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/resident/payments"
-          element={
-            <ProtectedRoute allowedRoles="resident">
-              <ResidentPayments />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/resident/areas"
-          element={
-            <ProtectedRoute allowedRoles="resident">
-              <ResidentAreas />
-            </ProtectedRoute>
-          }
-        />
 
-        {/* Portero */}
         <Route
-          path="/porter"
+          path="/porter/*"
           element={
             <ProtectedRoute allowedRoles="porter">
               <PorterDashboard />
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/porter/visitors"
-          element={
-            <ProtectedRoute allowedRoles="porter">
-              <PorterVisitors />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/porter/packages"
-          element={
-            <ProtectedRoute allowedRoles="porter">
-              <PorterPackages />
-            </ProtectedRoute>
-          }
-        />
 
-        {/* Administrador */}
         <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRoles="admin">
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/users"
-          element={
-            <ProtectedRoute allowedRoles="admin">
-              <AdminUsers />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/announcements"
-          element={
-            <ProtectedRoute allowedRoles="admin">
-              <AdminAnnouncements />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/payments"
+          path="/admin/*"
           element={
             <ProtectedRoute allowedRoles="admin">
               <AdminDashboard />
@@ -190,7 +115,6 @@ function App() {
           }
         />
 
-        {/* 404 Route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>

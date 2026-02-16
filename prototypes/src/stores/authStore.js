@@ -90,9 +90,18 @@ export const useAuthStore = create(
             setRole: (role) => {
                 set({ role })
             },
+
+            /**
+             * Actualizar el perfil del usuario (nombre, etc)
+             */
+            updateProfile: (profileData) => {
+                set((state) => ({
+                    user: { ...state.user, ...profileData }
+                }))
+            }
         }),
         {
-            name: 'auth-storage', // Nombre de la key en localStorage
+            name: 'auth-storage',
 
             // Opcional: Puedes encriptar el storage aquí si lo necesitas
             // storage: createJSONStorage(() => sessionStorage), // Usar sessionStorage en vez de localStorage

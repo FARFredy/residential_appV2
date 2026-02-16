@@ -247,7 +247,7 @@ BEGIN
   NEW.updated_at = NOW();
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Aplicar trigger a todas las tablas con updated_at
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON public.users
@@ -265,6 +265,12 @@ CREATE TRIGGER update_payments_updated_at BEFORE UPDATE ON public.payments
 -- ============================================
 -- ROW LEVEL SECURITY (RLS)
 -- ============================================
+
+-- Helper para evitar recusión infinita
+CREATE OR REPLACE FUNCTION public.get_auth_user_building_id()
+RETURNS UUID AS $$
+  SELECT building_id FROM public.users WHERE id = auth.uid();
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
 
 -- Habilitar RLS en todas las tablas
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
@@ -314,7 +320,7 @@ CREATE POLICY "Admins can insert buildings" ON public.buildings
 
 CREATE POLICY "Users can read their building" ON public.buildings
   FOR SELECT USING (
-    id = (SELECT building_id FROM public.users WHERE id = auth.uid())
+    id = public.get_auth_user_building_id()
   );
 
 -- ============================================
@@ -323,7 +329,7 @@ CREATE POLICY "Users can read their building" ON public.buildings
 
 CREATE POLICY "Users can read units in their building" ON public.units
   FOR SELECT USING (
-    building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
+    building_id = public.get_auth_user_building_id()
   );
 
 CREATE POLICY "Admins can manage units in their building" ON public.units
@@ -341,10 +347,7 @@ CREATE POLICY "Admins can manage units in their building" ON public.units
 
 CREATE POLICY "Residents can read their unit payments" ON public.payments
   FOR SELECT USING (
-    unit_id IN (
-      SELECT id FROM public.units 
-      WHERE building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
-    )
+    unit_id = (SELECT unit_id FROM public.users WHERE id = auth.uid())
   );
 
 CREATE POLICY "Admins can manage all payments in building" ON public.payments
@@ -383,10 +386,7 @@ CREATE POLICY "Porters can manage visitors" ON public.visitors
 
 CREATE POLICY "Residents can read their unit visitors" ON public.visitors
   FOR SELECT USING (
-    unit_id IN (
-      SELECT id FROM public.units 
-      WHERE building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
-    )
+    unit_id = (SELECT unit_id FROM public.users WHERE id = auth.uid())
   );
 
 -- ============================================
@@ -395,10 +395,8 @@ CREATE POLICY "Residents can read their unit visitors" ON public.visitors
 
 CREATE POLICY "Porters and residents can read packages" ON public.packages
   FOR SELECT USING (
-    unit_id IN (
-      SELECT id FROM public.units 
-      WHERE building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
-    )
+    (SELECT role FROM public.users WHERE id = auth.uid()) = 'porter' OR
+    unit_id = (SELECT unit_id FROM public.users WHERE id = auth.uid())
   );
 
 CREATE POLICY "Porters can manage packages" ON public.packages
@@ -416,7 +414,7 @@ CREATE POLICY "Porters can manage packages" ON public.packages
 
 CREATE POLICY "Users can read announcements in their building" ON public.announcements
   FOR SELECT USING (
-    building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
+    building_id = public.get_auth_user_building_id()
     AND is_active = true
   );
 
@@ -429,7 +427,7 @@ CREATE POLICY "Admins can manage their announcements" ON public.announcements
 
 CREATE POLICY "Users can read areas in their building" ON public.areas
   FOR SELECT USING (
-    building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
+    building_id = public.get_auth_user_building_id()
     AND is_active = true
   );
 
@@ -446,27 +444,17 @@ CREATE POLICY "Admins can manage areas in their building" ON public.areas
 -- POLÍTICAS: AREA_RESERVATIONS
 -- ============================================
 
-CREATE POLICY "Residents can read reservations in their building" ON public.area_reservations
+CREATE POLICY "Residents can read their own reservations" ON public.area_reservations
   FOR SELECT USING (
-    unit_id IN (
-      SELECT id FROM public.units 
-      WHERE building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
-    )
+    unit_id = (SELECT unit_id FROM public.users WHERE id = auth.uid())
   );
 
-CREATE POLICY "Residents can create their own reservations" ON public.area_reservations
-  FOR INSERT WITH CHECK (
-    unit_id IN (
-      SELECT id FROM public.units 
-      WHERE building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
-    )
-  );
-
-CREATE POLICY "Residents can update their own reservations" ON public.area_reservations
-  FOR UPDATE USING (
-    unit_id IN (
-      SELECT id FROM public.units 
-      WHERE building_id = (SELECT building_id FROM public.users WHERE id = auth.uid())
+CREATE POLICY "Residents can read all reservations in building for availability" ON public.area_reservations
+  FOR SELECT USING (
+    EXISTS (
+      SELECT 1 FROM public.areas
+      WHERE areas.id = area_reservations.area_id
+      AND areas.building_id = public.get_auth_user_building_id()
     )
   );
 
@@ -499,4 +487,26 @@ ORDER BY table_name;
 -- payments
 -- units
 -- users
--- visitors
+-- ============================================
+-- TRIGGERS: Sync Auth Users
+-- ============================================
+
+-- Función para manejar nuevos usuarios
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.users (id, email, full_name, role)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    NEW.raw_user_meta_data->>'full_name',
+    COALESCE(NEW.raw_user_meta_data->>'role', 'resident')
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger para ejecutar la función cada vez que se crea un usuario
+CREATE OR REPLACE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();

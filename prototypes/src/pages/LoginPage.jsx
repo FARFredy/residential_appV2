@@ -1,63 +1,150 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../services/supabaseClient'
 import { useAuth } from '../hooks/useAuth'
 
 /**
- * Página de Login - Punto de entrada para usuarios
+ * Página Unificada de Login y Registro
  */
 export default function LoginPage() {
     const navigate = useNavigate()
     const { login } = useAuth()
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
+
+    // Estados principales
+    const [isRegistering, setIsRegistering] = useState(false)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
 
+    // Estados del formulario
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [fullName, setFullName] = useState('')
+    const [role, setRole] = useState('resident')
+    const [confirmPassword, setConfirmPassword] = useState('')
+
+    // --- Lógica de Login ---
     const handleLogin = async (e) => {
         e.preventDefault()
         setError(null)
         setLoading(true)
 
         try {
-            // 1. Autenticar con Supabase
-            const { data, error: authError } = await supabase.auth.signInWithPassword({
+            // 1. Iniciar sesión Auth
+            const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
                 email,
                 password,
             })
 
             if (authError) throw authError
 
-            // 2. Obtener el rol del usuario desde la tabla users
-            const { data: userData, error: userError } = await supabase
+            // 2. Intentar obtener perfil, con Auto-Reparación si falta
+            let userData = null
+
+            const { data: existingProfile, error: userError } = await supabase
                 .from('users')
                 .select('role, full_name')
-                .eq('id', data.user.id)
+                .eq('id', authData.user.id)
                 .single()
 
-            if (userError) {
-                console.error('Error al obtener datos del usuario:', userError)
-                throw new Error('No se pudo obtener información del usuario. ¿Existe en la tabla users?')
+            if (userError || !existingProfile) {
+                console.warn('Perfil no encontrado, intentando auto-reparación...', userError)
+
+                // Intentar recuperar metadatos del usuario Auth
+                const meta = authData.user.user_metadata || {}
+                const fallbackRole = meta.role || 'resident'
+                const fallbackName = meta.full_name || email.split('@')[0]
+
+                // Insertar perfil manualmente
+                const { error: insertError } = await supabase
+                    .from('users')
+                    .upsert({
+                        id: authData.user.id,
+                        email: authData.user.email,
+                        full_name: fallbackName,
+                        role: fallbackRole
+                    })
+
+                if (insertError) {
+                    console.error('Fallo auto-reparación:', insertError)
+                    throw new Error('No pudimos recuperar tu perfil. Contacta soporte con error: ' + insertError.message)
+                }
+
+                // Usar datos recuperados
+                userData = { role: fallbackRole, full_name: fallbackName }
+            } else {
+                userData = existingProfile
             }
 
-            // 3. Guardar en el store
-            login(data.user, userData.role || 'resident')
-
-            // 4. Redirigir según el rol
-            switch (userData.role || 'resident') {
-                case 'admin':
-                    navigate('/admin')
-                    break
-                case 'porter':
-                    navigate('/porter')
-                    break
-                default:
-                    navigate('/resident')
-                    break
+            // 3. Login exitoso
+            const enrichedUser = {
+                ...authData.user,
+                name: userData.full_name || 'Usuario'
             }
+
+            login(enrichedUser, userData.role || 'resident')
+
+            const targetRole = userData.role || 'resident'
+            navigate(targetRole === 'admin' ? '/admin' : targetRole === 'porter' ? '/porter' : '/resident')
         } catch (err) {
-            console.error('Error en login:', err)
+            console.error(err)
             setError(err.message || 'Error al iniciar sesión')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    // --- Lógica de Registro ---
+    const handleRegister = async (e) => {
+        e.preventDefault()
+        setError(null)
+
+        if (password !== confirmPassword) {
+            setError('Las contraseñas no coinciden')
+            return
+        }
+
+        setLoading(true)
+
+        try {
+            // 1. Crear usuario en Auth (Supabase)
+            const { data: authData, error: signUpError } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: fullName, role: role },
+                },
+            })
+
+            if (signUpError) throw signUpError
+
+            if (!authData.user) {
+                throw new Error('El registro requiere confirmación por email antes de continuar.')
+            }
+
+            // 2. Insertar MANUALMENTE en public.users (Backup por si falla el Trigger)
+            // Intentamos insertar, si ya existe (por el trigger), no pasa nada gracias a ON CONFLICT o lo ignoramos
+            const { error: insertError } = await supabase
+                .from('users')
+                .upsert([
+                    {
+                        id: authData.user.id,
+                        email: email,
+                        full_name: fullName,
+                        role: role,
+                    }
+                ], { onConflict: 'id' })
+
+            if (insertError) {
+                console.warn('Error al insertar usuario manualmente (posiblemente ya lo hizo el trigger):', insertError)
+            }
+
+            // 3. Iniciar sesión en la app
+            login(authData.user, role)
+            navigate(role === 'admin' ? '/admin' : role === 'porter' ? '/porter' : '/resident')
+
+        } catch (err) {
+            console.error(err)
+            setError(err.message || 'Error en el registro')
         } finally {
             setLoading(false)
         }
@@ -65,104 +152,118 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 p-4">
-            <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md border border-white/20">
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-gray-800 mb-2">ResidentialApp</h1>
-                    <p className="text-gray-600 font-medium">Gestión de Unidades Residenciales</p>
+                    <h1 className="text-4xl font-black bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+                        ResidentialApp
+                    </h1>
+                    <p className="text-gray-500 font-medium">
+                        {isRegistering ? 'Crea tu cuenta personalizada' : 'Binvenido de nuevo'}
+                    </p>
                 </div>
 
-                {/* Form */}
-                <form onSubmit={handleLogin} className="space-y-6">
-                    {/* Error Message */}
+                <form onSubmit={isRegistering ? handleRegister : handleLogin} className="space-y-4">
+                    {/* Error Box */}
                     {error && (
-                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                        <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded text-sm mb-4">
                             {error}
                         </div>
                     )}
 
-                    {/* Email Input */}
+                    {/* Campos de Registro solamente */}
+                    {isRegistering && (
+                        <>
+                            <div>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Nombre Completo</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={fullName}
+                                    onChange={(e) => setFullName(e.target.value)}
+                                    placeholder="Juan Pérez"
+                                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Tu Rol</label>
+                                <select
+                                    value={role}
+                                    onChange={(e) => setRole(e.target.value)}
+                                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none transition bg-white"
+                                >
+                                    <option value="resident">Residente (Dueño/Inquilino)</option>
+                                    <option value="porter">Portero / Seguridad</option>
+                                    <option value="admin">Administrador del Edificio</option>
+                                </select>
+                            </div>
+                        </>
+                    )}
+
+                    {/* Email y Password (comunes) */}
                     <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                            Correo Electrónico
-                        </label>
+                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Email</label>
                         <input
                             type="email"
-                            id="email"
+                            required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="tu@email.com"
-                            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
-                            required
-                            disabled={loading}
+                            placeholder="correo@ejemplo.com"
+                            className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none transition"
                         />
                     </div>
 
-                    {/* Password Input */}
                     <div>
-                        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                            Contraseña
-                        </label>
+                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Contraseña</label>
                         <input
                             type="password"
-                            id="password"
+                            required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="········"
-                            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
-                            required
-                            disabled={loading}
+                            placeholder="••••••••"
+                            className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none transition"
                         />
                     </div>
 
-                    {/* Submit Button */}
+                    {/* Confirmación (solo registro) */}
+                    {isRegistering && (
+                        <div>
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Confirmar Contraseña</label>
+                            <input
+                                type="password"
+                                required
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                placeholder="••••••••"
+                                className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none transition"
+                            />
+                        </div>
+                    )}
+
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transform transition hover:-translate-y-0.5 active:scale-95 disabled:opacity-50"
                     >
                         {loading ? (
-                            <span className="flex items-center justify-center">
-                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                </svg>
-                                Iniciando sesión...
-                            </span>
-                        ) : (
-                            'Iniciar Sesión'
-                        )}
+                            <div className="flex items-center justify-center">
+                                <span className="animate-spin border-2 border-white border-t-transparent rounded-full h-4 w-4 mr-2"></span>
+                                Procesando...
+                            </div>
+                        ) : (isRegistering ? 'Crear Cuenta' : 'Iniciar Sesión')}
                     </button>
                 </form>
 
-                {/* Forgot Password */}
-                <div className="mt-4 text-center">
-                    <a href="#" className="text-sm text-purple-600 hover:text-purple-800">
-                        ¿Olvidaste tu contraseña? Recupérala aquí
-                    </a>
-                </div>
-
-                {/* Register Link */}
                 <div className="mt-6 text-center">
-                    <p className="text-sm text-gray-600">
-                        ¿No tienes cuenta?{' '}
-                        <Link to="/register" className="text-purple-600 hover:text-purple-800 font-semibold">
-                            Regístrate aquí
-                        </Link>
-                    </p>
-                </div>
-
-                {/* Info Box */}
-                <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div className="flex items-start">
-                        <svg className="w-5 h-5 text-yellow-600 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                        </svg>
-                        <div className="text-sm text-yellow-800">
-                            <p className="font-semibold mb-1">Nota para desarrollo:</p>
-                            <p>Para probar el login, primero ejecuta el script SQL para crear la tabla <code className="bg-yellow-100 px-1 rounded">users</code> en Supabase.</p>
-                        </div>
-                    </div>
+                    <button
+                        onClick={() => {
+                            setIsRegistering(!isRegistering)
+                            setError(null)
+                        }}
+                        className="text-sm font-semibold text-purple-600 hover:text-purple-800 transition"
+                    >
+                        {isRegistering ? '¿Ya tienes cuenta? Ingresa aquí' : '¿No tienes cuenta? Regístrate gratis'}
+                    </button>
                 </div>
             </div>
         </div>
