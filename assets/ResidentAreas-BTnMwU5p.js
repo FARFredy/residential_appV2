@@ -1,0 +1,1 @@
+import{j as e}from"./index-BaDy7UXr.js";function a(){return e.jsxs("div",{className:"card",children:[e.jsx("h2",{className:"text-2xl font-bold mb-4 text-neutral-900",children:"📅 Reservar Áreas Comunes"}),e.jsx("p",{className:"text-neutral-600",children:"Proximamente - Funcionalidad en desarrollo"})]})}export{a as default};

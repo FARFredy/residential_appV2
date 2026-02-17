@@ -1,0 +1,1 @@
+import{j as e}from"./index-BaDy7UXr.js";function r(){return e.jsxs("div",{className:"bg-white rounded-lg shadow p-6",children:[e.jsx("h2",{className:"text-2xl font-bold mb-4",children:"👤 Mi Perfil"}),e.jsx("p",{className:"text-gray-600",children:"Proximamente - Funcionalidad en desarrollo"})]})}export{r as default};
