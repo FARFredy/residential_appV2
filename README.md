@@ -101,4 +101,4 @@ La aplicación estará disponible en `http://localhost:5173`.
 ## 📄 Licencia
 
 Privado - Todos los derechos reservados.
-Desarrollado para el Proyecto MGX.
+Desarrollado por Fredy Acosta.
