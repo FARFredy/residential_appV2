@@ -1,0 +1,114 @@
+{
+  "project_name": "Propiedad Horizontal SaaS",
+  "theme": "Light",
+  "archetype": "1 (Organic & Earthy)",
+  "mood": "Trustworthy, premium residential, clean, calm, grounded",
+  "colors": {
+    "background": "#FDFBF7",
+    "surface": "#FFFFFF",
+    "surface_secondary": "#F7F5F0",
+    "primary": "#2A4B3C",
+    "primary_hover": "#203A2E",
+    "secondary": "#C27357",
+    "secondary_hover": "#A86047",
+    "text_primary": "#1A2421",
+    "text_secondary": "#5C6B64",
+    "border": "#E8E5DF",
+    "success": "#3B6952",
+    "warning": "#D69F4C",
+    "danger": "#B84B4B"
+  },
+  "typography": {
+    "import_url": "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,500,700,400&f[]=satoshi@900,700,500,400&display=swap",
+    "heading_font": "'Cabinet Grotesk', sans-serif",
+    "body_font": "'Satoshi', sans-serif",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl tracking-tight leading-none font-bold",
+      "h2": "text-2xl sm:text-3xl tracking-tight leading-tight font-semibold",
+      "h3": "text-xl sm:text-2xl tracking-tight font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm uppercase tracking-[0.2em]"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing, Mobile-first, Optical alignment",
+    "container_padding": "p-6 sm:p-8",
+    "bento_grid": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+    "dashboard_cards": "Flat background, 1px subtle border (border-[#E8E5DF]), no default shadow. Hover: -translate-y-1, shadow-lg, border-[#2A4B3C]/20"
+  },
+  "surface_strategies": {
+    "header": "Solid Background (#FDFBF7) with a hard bottom border for Admin/Portero. For the Resident portal, use mobile-first bottom tabs on small screens.",
+    "cards": "Flat solid surfaces. Avoid generic soft gray glassmorphism. White background, 1px border border-[#E8E5DF], soft text colors.",
+    "buttons": "Flat solid, rounded-md, high contrast text on hover. Primary uses #2A4B3C."
+  },
+  "icons_and_assets": {
+    "icon_library": "@phosphor-icons/react",
+    "installation_command": "yarn add @phosphor-icons/react",
+    "usage": "Use Phosphor icons in Duotone weight for a premium, organic feel to avoid the typical corporate SaaS look."
+  },
+  "components_to_use": {
+    "shadcn": ["Card", "Button", "Input", "Table", "Dialog", "Select", "Tabs", "Calendar", "Badge", "Form", "DropdownMenu"],
+    "other_libraries": ["recharts", "sonner", "zustand", "date-fns"],
+    "customization_rules": "Do not build complex interactive components like Datepickers or Dialogs from scratch; use Shadcn but heavily customize them. Strip default styles if they look too 'Vercel-like'. Remove Card shadows by default."
+  },
+  "media": {
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1760963719297-80035f69b559?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjByZXNpZGVudGlhbCUyMGFwYXJ0bWVudCUyMGJ1aWxkaW5nJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc3ODYyMzc5N3ww&ixlib=rb-4.1.0&q=85",
+        "category": "login_background",
+        "description": "Modern apartment building with glass balconies. Use for the multi-role login screen background, covered with a bg-black/40 overlay to ensure login form readability."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1728574986851-7e1f9c1d9434?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxjb25jaWVyZ2UlMjBkZXNrJTIwc2VjdXJpdHklMjBtb2Rlcm4lMjBidWlsZGluZ3xlbnwwfHx8fDE3Nzg2MjM3OTd8MA&ixlib=rb-4.1.0&q=85",
+        "category": "portero_accent",
+        "description": "Modern concierge building structure, can be used as a small accent image in the Portero dashboard or empty states."
+      }
+    ]
+  },
+  "role_specific_guidelines": {
+    "admin": {
+      "layout": "Sidebar navigation (left) + Top Header with user profile. Main content uses 'Control Room' dense bento grid.",
+      "key_views": [
+        "Dashboard Metrics (Recharts for occupancy, payments)",
+        "Residentes (CRUD Table)",
+        "Cartera (Debts tracking, clear payment status indicators)",
+        "Anuncios (Form to send community-wide notices)"
+      ]
+    },
+    "portero": {
+      "layout": "Sidebar navigation (collapsed by default for max screen space) + Top Header.",
+      "key_views": [
+        "Bitácora (Fast input form for visitors + Table with check-in/out)",
+        "Paquetería (Card grid or Table for packages with resident notification status)",
+        "Directorio (Resident Lookup: Search bar with auto-suggestions)"
+      ],
+      "focus": "High efficiency and scanability. Use larger inputs and clear primary buttons for check-in/out actions. Color is function only."
+    },
+    "residente": {
+      "layout": "Bottom Tab navigation (Mobile-first) or Top Nav on desktop.",
+      "key_views": [
+        "Home (Latest Announcements, Payment Status Overview)",
+        "Reservas (Shadcn Calendar for common areas: social room, BBQ, gym)",
+        "Pagos (History list of manual payments)"
+      ],
+      "focus": "Mobile-first, friendly, easy to read. Cardless UI for feed items (announcements). High trust."
+    }
+  },
+  "accessibility_and_interactions": {
+    "data_testid": "MANDATORY on all buttons, links, form inputs, menus, error messages.",
+    "hover_states": "Always explicitly set text color on hover (e.g., hover:bg-[#2A4B3C] hover:text-white).",
+    "animations": "Subtle translate-y-1 on cards on hover, opacity fade on page transitions. No excessive motion.",
+    "focus_states": "Must have higher contrast than default state."
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette provided (Archetype 1: Organic & Earthy). Do not use default Tailwind blue, slate, or neutral grays.",
+    "Add the Fontshare CSS import to index.html and configure Tailwind to use Cabinet Grotesk for sans/headings and Satoshi for body.",
+    "Build the UI in Spanish as requested by the user.",
+    "Configure Tailwind CSS variables corresponding to the palette to cleanly integrate with Shadcn components (e.g., set --primary to the Deep Forest Green).",
+    "Do not use Shadcn default heavily-shadowed gray cards. Follow the 'Flat background, 1px border' rule for surfaces.",
+    "Use JavaScript (JS/JSX) for all frontend files. Do not use TypeScript (TS/TSX) syntax.",
+    "Implement Role-Based routing with Zustand state management for authentication.",
+    "Include descriptive data-testid attributes on every interactive element (e.g., data-testid='login-submit-button').",
+    "Implement manual payment registration only (no payment gateway). In-app notifications only (no emails/SMS)."
+  ]
+}
