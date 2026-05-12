@@ -1,53 +1,121 @@
 import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import { useAuth } from "@/store/authStore";
+import { api } from "@/lib/api";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import Shell from "@/components/Shell";
+import Login from "@/pages/Login";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import Residentes from "@/pages/admin/Residentes";
+import Cartera from "@/pages/admin/Cartera";
+import Anuncios from "@/pages/admin/Anuncios";
 
+import Bitacora from "@/pages/portero/Bitacora";
+import Paqueteria from "@/pages/portero/Paqueteria";
+import Directorio from "@/pages/portero/Directorio";
+
+import ResidenteHome from "@/pages/residente/ResidenteHome";
+import Reservas from "@/pages/residente/Reservas";
+import PagosResidente from "@/pages/residente/Pagos";
+
+import {
+  ChartLine, Users, Wallet, Megaphone, ClipboardText, Package, AddressBook,
+  House, Calendar, CurrencyDollar
+} from "@phosphor-icons/react";
+
+const ADMIN_NAV = [
+  { key: "dashboard", to: "/admin", end: true, label: "Dashboard", icon: ChartLine },
+  { key: "residentes", to: "/admin/residentes", label: "Residentes", icon: Users },
+  { key: "cartera", to: "/admin/cartera", label: "Cartera", icon: Wallet },
+  { key: "anuncios", to: "/admin/anuncios", label: "Anuncios", icon: Megaphone },
+];
+
+const PORTERO_NAV = [
+  { key: "bitacora", to: "/portero", end: true, label: "Bitácora", icon: ClipboardText },
+  { key: "paqueteria", to: "/portero/paqueteria", label: "Paquetería", icon: Package },
+  { key: "directorio", to: "/portero/directorio", label: "Directorio", icon: AddressBook },
+];
+
+const RES_NAV = [
+  { key: "home", to: "/residente", end: true, label: "Inicio", icon: House },
+  { key: "reservas", to: "/residente/reservas", label: "Reservas", icon: Calendar },
+  { key: "pagos", to: "/residente/pagos", label: "Mis pagos", icon: CurrencyDollar },
+];
+
+function RoleRedirect() {
+  const user = useAuth(s => s.user);
+  if (!user) return <Navigate to="/login" replace />;
+  const r = user.role;
+  return <Navigate to={r === "admin" ? "/admin" : r === "portero" ? "/portero" : "/residente"} replace />;
+}
+
+function App() {
+  const { token, setSession, logout } = useAuth();
+
+  // Validate token on mount
   useEffect(() => {
-    helloWorldApi();
+    if (!token) return;
+    (async () => {
+      try {
+        const { data } = await api.get("/auth/me");
+        setSession(token, data);
+      } catch {
+        logout();
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
+    <>
+      <Toaster position="top-right" richColors />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<RoleRedirect />} />
+
+          {/* Admin */}
+          <Route element={
+            <ProtectedRoute roles={["admin"]}>
+              <Shell title="Admin" nav={ADMIN_NAV} />
+            </ProtectedRoute>
+          }>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/residentes" element={<Residentes />} />
+            <Route path="/admin/cartera" element={<Cartera />} />
+            <Route path="/admin/anuncios" element={<Anuncios />} />
           </Route>
+
+          {/* Portero */}
+          <Route element={
+            <ProtectedRoute roles={["portero", "admin"]}>
+              <Shell title="Portería" nav={PORTERO_NAV} />
+            </ProtectedRoute>
+          }>
+            <Route path="/portero" element={<Bitacora />} />
+            <Route path="/portero/paqueteria" element={<Paqueteria />} />
+            <Route path="/portero/directorio" element={<Directorio />} />
+          </Route>
+
+          {/* Residente */}
+          <Route element={
+            <ProtectedRoute roles={["residente", "admin"]}>
+              <Shell title="Residente" nav={RES_NAV} />
+            </ProtectedRoute>
+          }>
+            <Route path="/residente" element={<ResidenteHome />} />
+            <Route path="/residente/reservas" element={<Reservas />} />
+            <Route path="/residente/pagos" element={<PagosResidente />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </div>
+    </>
   );
 }
 
