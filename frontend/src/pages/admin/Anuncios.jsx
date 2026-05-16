@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { Megaphone, Trash } from "@phosphor-icons/react";
@@ -7,8 +7,8 @@ export default function Anuncios() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState({ title: "", body: "", priority: "info" });
 
-  const load = async () => setItems((await api.get("/announcements")).data);
-  useEffect(() => { load(); }, []);
+  const load = useCallback(async () => setItems((await api.get("/announcements")).data), []);
+  useEffect(() => { load(); }, [load]);
 
   const submit = async (e) => {
     e.preventDefault();

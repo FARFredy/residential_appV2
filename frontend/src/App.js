@@ -27,6 +27,10 @@ import {
   House, Calendar, CurrencyDollar
 } from "@phosphor-icons/react";
 
+const ADMIN_ROLES = ["admin"];
+const PORTERO_ROLES = ["portero", "admin"];
+const RESIDENTE_ROLES = ["residente", "admin"];
+
 const ADMIN_NAV = [
   { key: "dashboard", to: "/admin", end: true, label: "Dashboard", icon: ChartLine },
   { key: "residentes", to: "/admin/residentes", label: "Residentes", icon: Users },
@@ -80,7 +84,7 @@ function App() {
 
           {/* Admin */}
           <Route element={
-            <ProtectedRoute roles={["admin"]}>
+            <ProtectedRoute roles={ADMIN_ROLES}>
               <Shell title="Admin" nav={ADMIN_NAV} />
             </ProtectedRoute>
           }>
@@ -92,7 +96,7 @@ function App() {
 
           {/* Portero */}
           <Route element={
-            <ProtectedRoute roles={["portero", "admin"]}>
+            <ProtectedRoute roles={PORTERO_ROLES}>
               <Shell title="Portería" nav={PORTERO_NAV} />
             </ProtectedRoute>
           }>
@@ -103,7 +107,7 @@ function App() {
 
           {/* Residente */}
           <Route element={
-            <ProtectedRoute roles={["residente", "admin"]}>
+            <ProtectedRoute roles={RESIDENTE_ROLES}>
               <Shell title="Residente" nav={RES_NAV} />
             </ProtectedRoute>
           }>

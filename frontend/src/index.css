@@ -10,13 +10,13 @@
     --bg: #FDFBF7;
     --surface: #FFFFFF;
     --surface-2: #F7F5F0;
-    --primary: #2A4B3C;
-    --primary-hover: #203A2E;
+    --ph-primary: #2A4B3C;
+    --ph-primary-hover: #203A2E;
     --accent: #C27357;
     --accent-hover: #A86047;
     --text: #1A2421;
     --text-soft: #5C6B64;
-    --border: #E8E5DF;
+    --ph-border: #E8E5DF;
     --success: #3B6952;
     --warning: #D69F4C;
     --danger: #B84B4B;
@@ -27,7 +27,7 @@
     --card-foreground: 160 12% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 160 12% 12%;
-    --primary-h: 150 28% 23%;
+    --primary: 150 28% 23%;
     --primary-foreground: 40 30% 98%;
     --secondary: 36 22% 95%;
     --secondary-foreground: 160 12% 12%;
@@ -37,7 +37,7 @@
     --accent-foreground: 40 30% 98%;
     --destructive: 0 49% 51%;
     --destructive-foreground: 40 30% 98%;
-    --border-h: 36 16% 89%;
+    --border: 36 16% 89%;
     --input: 36 16% 89%;
     --ring: 150 28% 23%;
     --radius: 0.5rem;
@@ -45,7 +45,7 @@
 }
 
 @layer base {
-  * { border-color: var(--border); }
+  * { border-color: var(--ph-border); }
   html, body, #root { background: var(--bg); color: var(--text); }
   body {
     font-family: 'Satoshi', system-ui, sans-serif;
@@ -58,30 +58,21 @@
   }
 }
 
-/* Shadcn token bridge so existing UI components inherit our palette */
-@layer base {
-  :root {
-    --primary: var(--primary-h);
-    --accent: var(--accent-h);
-    --border: var(--border-h);
-  }
-}
-
 @layer components {
   .ph-card {
     @apply bg-white rounded-lg border p-6 transition-all duration-200;
-    border-color: var(--border);
+    border-color: var(--ph-border);
   }
   .ph-card:hover {
     @apply -translate-y-0.5 shadow-md;
     border-color: rgba(42, 75, 60, 0.25);
   }
   .ph-btn-primary {
-    background: var(--primary);
+    background: var(--ph-primary);
     color: #fff;
     @apply rounded-md px-4 py-2 font-medium transition-colors;
   }
-  .ph-btn-primary:hover { background: var(--primary-hover); }
+  .ph-btn-primary:hover { background: var(--ph-primary-hover); }
   .ph-btn-ghost {
     @apply rounded-md px-4 py-2 font-medium transition-colors;
     color: var(--text);
@@ -89,11 +80,11 @@
   .ph-btn-ghost:hover { background: var(--surface-2); }
   .ph-input {
     @apply w-full rounded-md border bg-white px-3 py-2 text-sm transition-colors;
-    border-color: var(--border);
+    border-color: var(--ph-border);
     color: var(--text);
   }
   .ph-input:focus {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--ph-primary);
     outline-offset: 1px;
   }
   .ph-label {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { Calendar as CalIcon, ForkKnife, Barbell, Confetti } from "@phosphor-icons/react";
@@ -17,14 +17,14 @@ export default function Reservas() {
   const [all, setAll] = useState([]);
   const [mine, setMine] = useState([]);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [a, m] = await Promise.all([api.get("/reservations/all"), api.get("/reservations")]);
     setAll(a.data); setMine(m.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const taken = useMemo(() => {
-    return new Set(all.filter(r => r.area === area && r.date === date).map(r => r.time_slot));
+    return new Set(all.filter(it => it.area === area && it.date === date).map(it => it.time_slot));
   }, [all, area, date]);
 
   const reserve = async (slot) => {
@@ -90,8 +90,8 @@ export default function Reservas() {
                 data-testid={`slot-${s}`}
                 className={`p-3 rounded-md border text-sm font-medium transition-colors ${isTaken ? "cursor-not-allowed" : "hover:text-white"}`}
                 style={isTaken
-                  ? { background:"#F7F5F0", color:"#A8B2AD", borderColor:"var(--border)" }
-                  : { background:"white", color:"var(--text)", borderColor:"var(--border)" }}
+                  ? { background:"#F7F5F0", color:"#A8B2AD", borderColor:"var(--ph-border)" }
+                  : { background:"white", color:"var(--text)", borderColor:"var(--ph-border)" }}
                 onMouseEnter={e => !isTaken && (e.currentTarget.style.background="#2A4B3C", e.currentTarget.style.color="#fff")}
                 onMouseLeave={e => !isTaken && (e.currentTarget.style.background="white", e.currentTarget.style.color="var(--text)")}
               >

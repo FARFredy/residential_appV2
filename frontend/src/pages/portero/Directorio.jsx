@@ -16,10 +16,10 @@ export default function Directorio() {
   const filtered = useMemo(() => {
     const k = q.trim().toLowerCase();
     if (!k) return apts;
-    return apts.filter(a =>
-      a.number.toLowerCase().includes(k) ||
-      a.tower.toLowerCase().includes(k) ||
-      a.owner_name.toLowerCase().includes(k)
+    return apts.filter(it =>
+      it.number.toLowerCase().includes(k) ||
+      it.tower.toLowerCase().includes(k) ||
+      it.owner_name.toLowerCase().includes(k)
     );
   }, [apts, q]);
 

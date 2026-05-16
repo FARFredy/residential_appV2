@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, errMsg } from "@/lib/api";
+import { toast } from "sonner";
 import { Buildings, Users, CurrencyDollar, Package, ChartLine, UserCircle } from "@phosphor-icons/react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, PieChart, Pie, Cell, Legend } from "recharts";
 
 const fmtCOP = (n) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(n || 0);
+const BAR_RADIUS = [6, 6, 0, 0];
 
 function Stat({ icon: Icon, label, value, sub, accent }) {
   return (
@@ -35,7 +37,10 @@ export default function AdminDashboard() {
         ]);
         setStats(s.data);
         setRecent(ann.data.slice(0, 3));
-      } catch (e) { /* handled globally */ }
+      } catch (err) {
+        console.error("Error cargando dashboard", err);
+        toast.error(errMsg(err));
+      }
     })();
   }, []);
 
@@ -78,7 +83,7 @@ export default function AdminDashboard() {
               <XAxis dataKey="name" stroke="#5C6B64" />
               <YAxis stroke="#5C6B64" allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="value" fill="#2A4B3C" radius={[6,6,0,0]} />
+              <Bar dataKey="value" fill="#2A4B3C" radius={BAR_RADIUS} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -106,7 +111,7 @@ export default function AdminDashboard() {
         {recent.length === 0 ? (
           <div className="text-sm" style={{ color: "var(--text-soft)" }}>Aún no hay anuncios.</div>
         ) : (
-          <ul className="divide-y" style={{ borderColor: "var(--border)" }}>
+          <ul className="divide-y" style={{ borderColor: "var(--ph-border)" }}>
             {recent.map(a => (
               <li key={a.id} className="py-3">
                 <div className="text-sm font-medium">{a.title}</div>

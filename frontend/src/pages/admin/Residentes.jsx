@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { Plus, Trash, UserPlus } from "@phosphor-icons/react";
@@ -11,11 +11,11 @@ export default function Residentes() {
   const [apt, setApt] = useState({ number: "", tower: "Torre A", owner_name: "", monthly_fee: 250000 });
   const [user, setUser] = useState({ email: "", password: "", name: "", role: "residente", apartment_id: "" });
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [a, u] = await Promise.all([api.get("/apartments"), api.get("/users")]);
     setApts(a.data); setUsers(u.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const createApt = async (e) => {
     e.preventDefault();
@@ -58,7 +58,7 @@ export default function Residentes() {
           <h1 className="text-4xl font-bold" style={{ fontFamily: "'Cabinet Grotesk'" }}>Gestión de residentes</h1>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setShowApt(true)} data-testid="new-apt-btn" className="ph-btn-ghost border" style={{borderColor:"var(--border)"}}>
+          <button onClick={() => setShowApt(true)} data-testid="new-apt-btn" className="ph-btn-ghost border" style={{borderColor:"var(--ph-border)"}}>
             <Plus size={16} weight="bold" className="inline mr-1" /> Apartamento
           </button>
           <button onClick={() => setShowUser(true)} data-testid="new-user-btn" className="ph-btn-primary">
@@ -71,7 +71,7 @@ export default function Residentes() {
         <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "'Cabinet Grotesk'" }}>Apartamentos</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left border-b" style={{ borderColor: "var(--border)", color: "var(--text-soft)" }}>
+            <tr className="text-left border-b" style={{ borderColor: "var(--ph-border)", color: "var(--text-soft)" }}>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Nº</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Torre</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Propietario</th>
@@ -82,7 +82,7 @@ export default function Residentes() {
           </thead>
           <tbody>
             {apts.map(a => (
-              <tr key={a.id} className="border-b" style={{ borderColor: "var(--border)" }} data-testid={`apt-row-${a.number}`}>
+              <tr key={a.id} className="border-b" style={{ borderColor: "var(--ph-border)" }} data-testid={`apt-row-${a.number}`}>
                 <td className="py-2.5 pr-3 font-medium">{a.number}</td>
                 <td className="py-2.5 pr-3">{a.tower}</td>
                 <td className="py-2.5 pr-3">{a.owner_name}</td>
@@ -107,7 +107,7 @@ export default function Residentes() {
         <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "'Cabinet Grotesk'" }}>Usuarios</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left border-b" style={{ borderColor: "var(--border)", color: "var(--text-soft)" }}>
+            <tr className="text-left border-b" style={{ borderColor: "var(--ph-border)", color: "var(--text-soft)" }}>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Nombre</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Email</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Rol</th>
@@ -119,7 +119,7 @@ export default function Residentes() {
             {users.map(u => {
               const apt = apts.find(a => a.id === u.apartment_id);
               return (
-                <tr key={u.id} className="border-b" style={{ borderColor: "var(--border)" }}>
+                <tr key={u.id} className="border-b" style={{ borderColor: "var(--ph-border)" }}>
                   <td className="py-2.5 pr-3 font-medium">{u.name}</td>
                   <td className="py-2.5 pr-3">{u.email}</td>
                   <td className="py-2.5 pr-3"><span className="ph-badge" style={{background:"#F7F5F0"}}>{u.role}</span></td>
@@ -180,7 +180,7 @@ export default function Residentes() {
 function Modal({ title, onClose, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(26,36,33,0.5)" }} onClick={onClose}>
-      <div className="bg-white rounded-lg w-full max-w-md p-6 border" style={{ borderColor: "var(--border)" }} onClick={(e)=>e.stopPropagation()}>
+      <div className="bg-white rounded-lg w-full max-w-md p-6 border" style={{ borderColor: "var(--ph-border)" }} onClick={(e)=>e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xl font-semibold" style={{ fontFamily: "'Cabinet Grotesk'" }}>{title}</h3>
           <button onClick={onClose} className="text-sm" style={{color:"var(--text-soft)"}}>Cerrar</button>

@@ -121,14 +121,14 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t" style={{ borderColor: "var(--border)" }}>
+          <div className="mt-8 pt-6 border-t" style={{ borderColor: "var(--ph-border)" }}>
             <div className="text-xs uppercase tracking-[0.18em] mb-3" style={{ color: "var(--text-soft)" }}>
               Acceso rápido (demo)
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <button onClick={() => quickFill("admin")} data-testid="quick-admin" className="ph-btn-ghost border text-sm" style={{borderColor:"var(--border)"}}>Admin</button>
-              <button onClick={() => quickFill("portero")} data-testid="quick-portero" className="ph-btn-ghost border text-sm" style={{borderColor:"var(--border)"}}>Portero</button>
-              <button onClick={() => quickFill("residente")} data-testid="quick-residente" className="ph-btn-ghost border text-sm" style={{borderColor:"var(--border)"}}>Residente</button>
+              <button onClick={() => quickFill("admin")} data-testid="quick-admin" className="ph-btn-ghost border text-sm" style={{borderColor:"var(--ph-border)"}}>Admin</button>
+              <button onClick={() => quickFill("portero")} data-testid="quick-portero" className="ph-btn-ghost border text-sm" style={{borderColor:"var(--ph-border)"}}>Portero</button>
+              <button onClick={() => quickFill("residente")} data-testid="quick-residente" className="ph-btn-ghost border text-sm" style={{borderColor:"var(--ph-border)"}}>Residente</button>
             </div>
           </div>
         </div>

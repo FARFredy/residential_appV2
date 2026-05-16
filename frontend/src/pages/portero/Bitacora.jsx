@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { UserCircle, SignIn, SignOut } from "@phosphor-icons/react";
@@ -8,11 +8,11 @@ export default function Bitacora() {
   const [apts, setApts] = useState([]);
   const [form, setForm] = useState({ full_name: "", document_id: "", apartment_id: "", purpose: "Visita" });
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [v, a] = await Promise.all([api.get("/visitors"), api.get("/apartments")]);
     setVisitors(v.data); setApts(a.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const aptNum = (id) => apts.find(a => a.id === id)?.number || "—";
 
@@ -57,7 +57,7 @@ export default function Bitacora() {
       <div className="ph-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left border-b" style={{borderColor:"var(--border)", color:"var(--text-soft)"}}>
+            <tr className="text-left border-b" style={{borderColor:"var(--ph-border)", color:"var(--text-soft)"}}>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Visitante</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Doc.</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Apto.</th>
@@ -68,7 +68,7 @@ export default function Bitacora() {
           </thead>
           <tbody>
             {visitors.map(v => (
-              <tr key={v.id} className="border-b" style={{borderColor:"var(--border)"}}>
+              <tr key={v.id} className="border-b" style={{borderColor:"var(--ph-border)"}}>
                 <td className="py-2.5 pr-3 font-medium flex items-center gap-2"><UserCircle size={18} weight="duotone" color="#2A4B3C"/> {v.full_name}</td>
                 <td className="py-2.5 pr-3">{v.document_id}</td>
                 <td className="py-2.5 pr-3">{aptNum(v.apartment_id)}</td>

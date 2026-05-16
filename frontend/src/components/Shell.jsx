@@ -10,7 +10,8 @@ export default function Shell({ title, nav }) {
 
   const handleLogout = () => {
     logout();
-    nav_("/login");
+    // Hard redirect to ensure full state reset (caches, zustand subscribers, ProtectedRoute)
+    window.location.href = "/login";
   };
 
   return (
@@ -18,10 +19,10 @@ export default function Shell({ title, nav }) {
       {/* Sidebar */}
       <aside
         className={`${open ? "block" : "hidden"} md:block fixed md:static z-40 w-64 h-screen md:h-auto border-r bg-white`}
-        style={{ borderColor: "var(--border)" }}
+        style={{ borderColor: "var(--ph-border)" }}
         data-testid="sidebar"
       >
-        <div className="p-6 border-b" style={{ borderColor: "var(--border)" }}>
+        <div className="p-6 border-b" style={{ borderColor: "var(--ph-border)" }}>
           <div className="flex items-center gap-2">
             <Buildings size={26} weight="duotone" color="#2A4B3C" />
             <div>
@@ -56,7 +57,7 @@ export default function Shell({ title, nav }) {
             </NavLink>
           ))}
         </nav>
-        <div className="absolute bottom-0 w-full p-4 border-t bg-white" style={{ borderColor: "var(--border)" }}>
+        <div className="absolute bottom-0 w-full p-4 border-t bg-white" style={{ borderColor: "var(--ph-border)" }}>
           <div className="flex items-center justify-between">
             <div className="min-w-0">
               <div className="text-sm font-medium truncate">{user?.name}</div>
@@ -76,7 +77,7 @@ export default function Shell({ title, nav }) {
 
       {/* Mobile topbar */}
       <div className="md:hidden fixed top-0 inset-x-0 z-30 bg-white border-b flex items-center justify-between px-4 h-14"
-           style={{ borderColor: "var(--border)" }}>
+           style={{ borderColor: "var(--ph-border)" }}>
         <button onClick={() => setOpen(!open)} data-testid="mobile-menu-btn" className="p-2">
           <List size={22} weight="duotone" />
         </button>

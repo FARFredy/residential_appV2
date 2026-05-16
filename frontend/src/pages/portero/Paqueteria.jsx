@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { Package, CheckCircle } from "@phosphor-icons/react";
@@ -8,11 +8,11 @@ export default function Paqueteria() {
   const [apts, setApts] = useState([]);
   const [form, setForm] = useState({ apartment_id: "", description: "", courier: "Servientrega" });
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [p, a] = await Promise.all([api.get("/packages"), api.get("/apartments")]);
     setPacks(p.data); setApts(a.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const aptNum = (id) => apts.find(a => a.id === id)?.number || "—";
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { Plus, CheckCircle } from "@phosphor-icons/react";
@@ -11,11 +11,11 @@ export default function Cartera() {
   const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState({ apartment_id: "", amount: 250000, concept: "Administración", period: "2026-02", status: "pendiente" });
 
-  const load = async () => {
+  const load = useCallback(async () => {
     const [p, a] = await Promise.all([api.get("/payments"), api.get("/apartments")]);
     setPayments(p.data); setApts(a.data);
-  };
-  useEffect(() => { load(); }, []);
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const aptNum = (id) => apts.find(a => a.id === id)?.number || "—";
 
@@ -63,7 +63,7 @@ export default function Cartera() {
       <div className="ph-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left border-b" style={{ borderColor: "var(--border)", color: "var(--text-soft)" }}>
+            <tr className="text-left border-b" style={{ borderColor: "var(--ph-border)", color: "var(--text-soft)" }}>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Apto.</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Concepto</th>
               <th className="py-2 pr-3 font-medium uppercase text-xs tracking-wider">Periodo</th>
@@ -74,7 +74,7 @@ export default function Cartera() {
           </thead>
           <tbody>
             {payments.map(p => (
-              <tr key={p.id} className="border-b" style={{ borderColor: "var(--border)" }} data-testid={`payment-row-${p.id}`}>
+              <tr key={p.id} className="border-b" style={{ borderColor: "var(--ph-border)" }} data-testid={`payment-row-${p.id}`}>
                 <td className="py-2.5 pr-3 font-medium">{aptNum(p.apartment_id)}</td>
                 <td className="py-2.5 pr-3">{p.concept}</td>
                 <td className="py-2.5 pr-3">{p.period}</td>
@@ -101,7 +101,7 @@ export default function Cartera() {
 
       {showNew && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{background:"rgba(26,36,33,0.5)"}} onClick={()=>setShowNew(false)}>
-          <div className="bg-white rounded-lg w-full max-w-md p-6 border" style={{borderColor:"var(--border)"}} onClick={e=>e.stopPropagation()}>
+          <div className="bg-white rounded-lg w-full max-w-md p-6 border" style={{borderColor:"var(--ph-border)"}} onClick={e=>e.stopPropagation()}>
             <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: "'Cabinet Grotesk'" }}>Nuevo cobro</h3>
             <form onSubmit={submit} className="space-y-3">
               <div><label className="ph-label">Apartamento</label>
