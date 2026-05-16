@@ -7,6 +7,10 @@ const AREAS = [
   { key: "salon_social", label: "Salón Social", icon: Confetti, color: "#C27357" },
   { key: "bbq", label: "Zona BBQ", icon: ForkKnife, color: "#9A6E1F" },
   { key: "gimnasio", label: "Gimnasio", icon: Barbell, color: "#2A4B3C" },
+  { key: "piscina", label: "Piscina", icon: Confetti, color: "#2C5784" },
+  { key: "teatrino", label: "Teatrino", icon: Confetti, color: "#7A3E8C" },
+  { key: "coworking", label: "Coworking", icon: Barbell, color: "#3B6952" },
+  { key: "cargador_ev", label: "Cargador VE", icon: Barbell, color: "#9A6E1F" },
 ];
 
 const SLOTS = ["08:00-10:00", "10:00-12:00", "12:00-14:00", "14:00-16:00", "16:00-18:00", "18:00-20:00"];

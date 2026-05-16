@@ -1,6 +1,29 @@
+"""
+Propiedad Horizontal SaaS – Backend (FastAPI + MongoDB)
+=======================================================
+
+Servicio único de API REST que soporta tres roles diferenciados:
+
+  • admin     → gestión integral del conjunto (residentes, cartera, anuncios,
+                consejo administrativo, reservaciones globales, vehículos, PQRS).
+  • portero   → operación diaria de portería (bitácora de visitantes,
+                paquetería, directorio).
+  • residente → portal personal (pagos, reservas, vehículos, pre-autorización
+                de visitantes, PQRS).
+
+Convenciones:
+  • Todas las rutas viven bajo el prefijo ``/api`` (requerido por el ingress).
+  • Autenticación vía JWT (HS256, 7 días) enviada como ``Authorization: Bearer``.
+  • Las contraseñas se almacenan con bcrypt (gensalt() ≈ 12 rounds).
+  • Los documentos de MongoDB se serializan excluyendo ``_id`` y con ``id``
+    UUID propio para evitar problemas con BSON ObjectId.
+  • Las fechas se almacenan como ISO 8601 string (UTC) generadas con
+    ``datetime.now(timezone.utc)``.
+"""
 from dotenv import load_dotenv
 from pathlib import Path
 
+# Cargar .env ANTES de cualquier otro import que dependa de variables de entorno
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -36,10 +59,14 @@ logging.basicConfig(level=logging.INFO)
 
 # ---------------- Helpers ----------------
 def hash_password(p: str) -> str:
+    """Genera un hash bcrypt seguro de la contraseña en texto plano."""
     return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
 
 
 def verify_password(p: str, h: str) -> bool:
+    """Compara una contraseña en texto plano contra su hash bcrypt almacenado.
+    Devuelve False ante cualquier excepción (hash corrupto/incompatible).
+    """
     try:
         return bcrypt.checkpw(p.encode(), h.encode())
     except Exception:
@@ -47,6 +74,10 @@ def verify_password(p: str, h: str) -> bool:
 
 
 def create_token(user_id: str, role: str) -> str:
+    """Crea un JWT de sesión con expiración a 7 días.
+    El claim ``role`` se incluye por conveniencia pero la fuente de verdad
+    es siempre el documento de usuario en MongoDB (validado en cada request).
+    """
     payload = {
         "sub": user_id,
         "role": role,
@@ -56,10 +87,19 @@ def create_token(user_id: str, role: str) -> str:
 
 
 def now_iso() -> str:
+    """Timestamp UTC en formato ISO 8601 — usado para todas las fechas."""
     return datetime.now(timezone.utc).isoformat()
 
 
 async def get_current_user(creds: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    """Dependencia FastAPI que extrae el usuario actual desde el JWT.
+
+    - Lee ``Authorization: Bearer <token>`` automáticamente vía HTTPBearer.
+    - Verifica firma + expiración del JWT.
+    - Recarga el documento desde MongoDB para asegurar que el usuario sigue
+      existiendo y obtener el rol vigente (no se confía en el rol del token).
+    - Excluye ``_id`` y ``password_hash`` antes de devolverlo.
+    """
     if not creds:
         raise HTTPException(401, "No autenticado")
     try:
@@ -75,6 +115,13 @@ async def get_current_user(creds: HTTPAuthorizationCredentials = Depends(securit
 
 
 def require_roles(*roles):
+    """Factory de dependencia para autorización por rol.
+
+    Uso típico::
+
+        @api.get("/admin-only")
+        async def x(user = Depends(require_roles("admin"))): ...
+    """
     async def check(user: dict = Depends(get_current_user)):
         if user["role"] not in roles:
             raise HTTPException(403, "Acceso denegado")

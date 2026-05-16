@@ -13,6 +13,8 @@ import AdminDashboard from "@/pages/admin/AdminDashboard";
 import Residentes from "@/pages/admin/Residentes";
 import Cartera from "@/pages/admin/Cartera";
 import Anuncios from "@/pages/admin/Anuncios";
+import Reservaciones from "@/pages/admin/Reservaciones";
+import Consejo from "@/pages/admin/Consejo";
 
 import Bitacora from "@/pages/portero/Bitacora";
 import Paqueteria from "@/pages/portero/Paqueteria";
@@ -21,10 +23,14 @@ import Directorio from "@/pages/portero/Directorio";
 import ResidenteHome from "@/pages/residente/ResidenteHome";
 import Reservas from "@/pages/residente/Reservas";
 import PagosResidente from "@/pages/residente/Pagos";
+import MisVisitantes from "@/pages/residente/MisVisitantes";
+
+import Vehiculos from "@/pages/Vehiculos";
+import Tickets from "@/pages/Tickets";
 
 import {
   ChartLine, Users, Wallet, Megaphone, ClipboardText, Package, AddressBook,
-  House, Calendar, CurrencyDollar
+  House, Calendar, CurrencyDollar, Car, ChatCircleDots, Gavel, UserPlus
 } from "@phosphor-icons/react";
 
 const ADMIN_ROLES = ["admin"];
@@ -36,6 +42,10 @@ const ADMIN_NAV = [
   { key: "residentes", to: "/admin/residentes", label: "Residentes", icon: Users },
   { key: "cartera", to: "/admin/cartera", label: "Cartera", icon: Wallet },
   { key: "anuncios", to: "/admin/anuncios", label: "Anuncios", icon: Megaphone },
+  { key: "reservaciones", to: "/admin/reservaciones", label: "Reservaciones", icon: Calendar },
+  { key: "vehiculos", to: "/admin/vehiculos", label: "Vehículos", icon: Car },
+  { key: "tickets", to: "/admin/tickets", label: "PQRS", icon: ChatCircleDots },
+  { key: "consejo", to: "/admin/consejo", label: "Consejo", icon: Gavel },
 ];
 
 const PORTERO_NAV = [
@@ -48,6 +58,9 @@ const RES_NAV = [
   { key: "home", to: "/residente", end: true, label: "Inicio", icon: House },
   { key: "reservas", to: "/residente/reservas", label: "Reservas", icon: Calendar },
   { key: "pagos", to: "/residente/pagos", label: "Mis pagos", icon: CurrencyDollar },
+  { key: "vehiculos", to: "/residente/vehiculos", label: "Vehículos", icon: Car },
+  { key: "visitantes", to: "/residente/visitantes", label: "Mis visitantes", icon: UserPlus },
+  { key: "tickets", to: "/residente/tickets", label: "PQRS", icon: ChatCircleDots },
 ];
 
 function RoleRedirect() {
@@ -59,17 +72,11 @@ function RoleRedirect() {
 
 function App() {
   const { token, setSession, logout } = useAuth();
-
-  // Validate token on mount
   useEffect(() => {
     if (!token) return;
     (async () => {
-      try {
-        const { data } = await api.get("/auth/me");
-        setSession(token, data);
-      } catch {
-        logout();
-      }
+      try { const { data } = await api.get("/auth/me"); setSession(token, data); }
+      catch { logout(); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -82,7 +89,6 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<RoleRedirect />} />
 
-          {/* Admin */}
           <Route element={
             <ProtectedRoute roles={ADMIN_ROLES}>
               <Shell title="Admin" nav={ADMIN_NAV} />
@@ -92,9 +98,12 @@ function App() {
             <Route path="/admin/residentes" element={<Residentes />} />
             <Route path="/admin/cartera" element={<Cartera />} />
             <Route path="/admin/anuncios" element={<Anuncios />} />
+            <Route path="/admin/reservaciones" element={<Reservaciones />} />
+            <Route path="/admin/vehiculos" element={<Vehiculos adminMode={true} />} />
+            <Route path="/admin/tickets" element={<Tickets adminMode={true} />} />
+            <Route path="/admin/consejo" element={<Consejo />} />
           </Route>
 
-          {/* Portero */}
           <Route element={
             <ProtectedRoute roles={PORTERO_ROLES}>
               <Shell title="Portería" nav={PORTERO_NAV} />
@@ -105,7 +114,6 @@ function App() {
             <Route path="/portero/directorio" element={<Directorio />} />
           </Route>
 
-          {/* Residente */}
           <Route element={
             <ProtectedRoute roles={RESIDENTE_ROLES}>
               <Shell title="Residente" nav={RES_NAV} />
@@ -114,6 +122,9 @@ function App() {
             <Route path="/residente" element={<ResidenteHome />} />
             <Route path="/residente/reservas" element={<Reservas />} />
             <Route path="/residente/pagos" element={<PagosResidente />} />
+            <Route path="/residente/vehiculos" element={<Vehiculos adminMode={false} />} />
+            <Route path="/residente/visitantes" element={<MisVisitantes />} />
+            <Route path="/residente/tickets" element={<Tickets adminMode={false} />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
