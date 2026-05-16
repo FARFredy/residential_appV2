@@ -1,53 +1,51 @@
 # PRD – Propiedad Horizontal SaaS
 
-## Original Problem Statement
-Build a comprehensive SaaS platform for residential property management (propiedad horizontal) with:
-1. Admin Dashboard – manage residents, track cartera, send anuncios, view occupancy metrics.
-2. Security/Concierge Module – bitácora, paquetería, resident lookup.
-3. Resident Portal – payment history, common-area reservations, notifications.
-Modern, clean UI (Tailwind), responsive, role-based access (Admin, Porter, Resident).
+## Problema original
+Plataforma SaaS para administración de propiedad horizontal con 3 portales (Admin, Portero, Residente). UI en español, FastAPI+MongoDB, JWT, pagos manuales, notificaciones in-app.
 
-## User Choices (2026-02-12)
-- Backend: FastAPI + MongoDB (replacing Supabase)
-- Auth: JWT custom (admin + Google left for future)
-- UI Language: Spanish
-- Payments: manual registration only
-- Notifications: in-app only
+## Personas
+- **Admin** – administrador del conjunto: gobernanza, cartera, comunicaciones, gestión integral.
+- **Portero** – seguridad/conserjería: ingreso de visitantes, paquetería, directorio.
+- **Residente** – propietario/inquilino: portal personal, reservas, pagos, PQRS.
 
-## Architecture
-- Backend: FastAPI single `server.py`, MongoDB (motor), JWT (HS256, 7-day), bcrypt
-- Frontend: React 19, react-router 7, Zustand store (persisted), axios, recharts, sonner, @phosphor-icons/react
-- Design: Organic & Earthy palette (Forest Green #2A4B3C, Terracotta #C27357, Off-white #FDFBF7), Cabinet Grotesk + Satoshi fonts
+## Arquitectura
+- **Backend** FastAPI mono `server.py` (~860 LoC) + Motor + JWT HS256 7d + bcrypt
+- **Frontend** React 19 + React-Router 7 + Zustand persistido + Phosphor Icons + Sonner + Recharts
+- **Diseño** Paleta Organic & Earthy (Forest Green #2A4B3C, Terracotta #C27357, Off-white #FDFBF7) con tipografía Cabinet Grotesk + Satoshi
 
-## User Personas
-- **Admin** – property manager: full CRUD, dashboard, cartera, anuncios
-- **Portero** – security/concierge: bitácora, paquetería, directorio
-- **Residente** – owner/tenant: home, reservas, mis pagos
+## Sprint 1 – MVP (2026-02-12)
+- Auth JWT con roles (admin/portero/residente) + seed automático
+- Admin: Dashboard KPIs+gráficos, Residentes/Apartamentos CRUD, Cartera (registrar/marcar pagado), Anuncios con prioridad
+- Portero: Bitácora visitantes (check-in/out), Paquetería (registro/entrega), Directorio
+- Residente: Home con saldo+anuncios, Reservas con prevención de conflictos, Mis pagos
+- **Testing**: 17/17 backend ✅
 
-## Implemented (2026-02-12)
-- JWT auth + role middleware + seeded users (admin / portero / residente)
-- 12 sample apartments, sample payments, welcome announcement seeded on startup
-- Admin dashboard: KPI cards, occupancy bar chart, cartera donut, recent announcements
-- Admin Residentes: apartments + users CRUD modals
-- Admin Cartera: create payments, mark-paid, totals
-- Admin Anuncios: priority-tagged announcements with delete
-- Portero Bitácora: register/check-out visitors
-- Portero Paquetería: log packages, mark delivered (card grid)
-- Portero Directorio: searchable apartment list
-- Residente Home: balance card, packages count, announcements feed
-- Residente Reservas: 3 areas (salón, BBQ, gym), slot picker with conflict prevention + cancel
-- Residente Pagos: filtered to own apartment
-- Backend tested: 17/17 pytest
+## Sprint 2 – Complemento funcional (2026-02-12)
+- **Vehículos** (5 tipos: automóvil, moto, bici eléctrica, scooter, bici tradicional). Vista admin y residente con placa/marca/color/parqueadero
+- **PQRS / Tickets** (categorías: mantenimiento, queja, sugerencia, petición; estados abierto→en_proceso→resuelto; admin responde)
+- **Pre-autorización de visitantes** (residente registra esperados; portero marca como usado al ingreso)
+- **Consejo Administrativo** (admin registra reuniones con agenda/asistentes/acta/decisiones)
+- **Áreas comunes expandidas** (Salón Social, BBQ, Gimnasio, Piscina, Teatrino, Coworking, Cargador VE)
+- **Vista admin de todas las reservaciones** con filtro por área
+- Documentación en docstrings + comentarios en backend
+- Hardening: `POST /vehicles` restringido a admin+residente; índices Mongo en colecciones nuevas
+- **Testing**: 18/18 backend ✅ + frontend 100% ✅
 
-## Backlog (P1)
-- Visitor pre-authorization by resident
-- Email/SMS notifications (Resend / Twilio)
-- Payment gateway (Wompi / Stripe Co)
-- Mobile bottom-tabs for residente
+## Backlog próximos sprints
+**P1**
+- Encuestas / votaciones del consejo (Sí/No y opciones múltiples)
+- PDF estado de cuenta del residente (jspdf o backend reportlab)
+- Bottom-tab navigation móvil para residente + badge de anuncios sin leer
+- Pasarela de pago (Wompi/Stripe Colombia)
+- Notificaciones email/SMS (Resend/Twilio)
+
+**P2**
 - Multi-conjunto (multi-tenancy)
+- Repositorio de documentos (actas históricas, reglamento, manuales)
+- Chat / foro comunitario
+- Refactor `server.py` en routers separados (auth, apartments, payments, etc.)
+- Rate-limiting + lockout en `/auth/login`
+- Migrar token a httpOnly cookies + CSRF (endurecimiento de seguridad)
 
-## Backlog (P2)
-- Maintenance request tickets
-- Document repository (actas, reglamento)
-- Resident chat / community forum
-- Vehicle / parking management
+## Credenciales demo
+Ver `/app/memory/test_credentials.md`. Todos los seeds están en la función `seed()` de `server.py`.

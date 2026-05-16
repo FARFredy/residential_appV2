@@ -606,7 +606,8 @@ async def list_vehicles(user: dict = Depends(get_current_user)):
 
 
 @api.post("/vehicles", response_model=Vehicle)
-async def create_vehicle(data: VehicleInput, user: dict = Depends(get_current_user)):
+async def create_vehicle(data: VehicleInput, user: dict = Depends(require_roles("admin", "residente"))):
+    """Registra un vehículo. El portero no puede; el residente sólo para su apartamento."""
     if user["role"] == "residente" and data.apartment_id != user.get("apartment_id"):
         raise HTTPException(403, "Solo puedes registrar vehículos de tu apartamento")
     v = Vehicle(**data.model_dump())
@@ -842,6 +843,10 @@ async def on_startup():
     await db.apartments.create_index("number")
     await db.payments.create_index("apartment_id")
     await db.reservations.create_index([("area", 1), ("date", 1), ("time_slot", 1)])
+    await db.vehicles.create_index("apartment_id")
+    await db.tickets.create_index("user_id")
+    await db.visitor_auths.create_index("resident_id")
+    await db.council_meetings.create_index("date")
     await seed()
     logger.info("Seed listo")
 
