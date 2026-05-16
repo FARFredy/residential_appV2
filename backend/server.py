@@ -199,7 +199,7 @@ class Reservation(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     user_id: str
     apartment_id: Optional[str] = None
-    area: Literal["salon_social", "bbq", "gimnasio"]
+    area: str  # salon_social, bbq, gimnasio, piscina, teatrino, coworking, cargador_ev
     date: str  # YYYY-MM-DD
     time_slot: str  # "10:00-12:00"
     status: Literal["confirmada", "cancelada"] = "confirmada"
@@ -207,9 +207,102 @@ class Reservation(BaseModel):
 
 
 class ReservationInput(BaseModel):
-    area: Literal["salon_social", "bbq", "gimnasio"]
+    area: str
     date: str
     time_slot: str
+
+
+# ---------- Vehículos ----------
+VehicleType = Literal["automovil", "moto", "bici_electrica", "scooter", "bici_tradicional"]
+
+
+class Vehicle(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    apartment_id: str
+    type: VehicleType
+    plate: str = ""
+    brand: str = ""
+    color: str = ""
+    owner_name: str = ""
+    parking_spot: str = ""
+    created_at: str = Field(default_factory=now_iso)
+
+
+class VehicleInput(BaseModel):
+    apartment_id: str
+    type: VehicleType
+    plate: str = ""
+    brand: str = ""
+    color: str = ""
+    owner_name: str = ""
+    parking_spot: str = ""
+
+
+# ---------- PQRS / Tickets ----------
+class Ticket(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    apartment_id: Optional[str] = None
+    category: Literal["mantenimiento", "queja", "sugerencia", "peticion"] = "mantenimiento"
+    title: str
+    description: str
+    status: Literal["abierto", "en_proceso", "resuelto"] = "abierto"
+    response: str = ""
+    created_at: str = Field(default_factory=now_iso)
+    updated_at: str = Field(default_factory=now_iso)
+
+
+class TicketInput(BaseModel):
+    category: Literal["mantenimiento", "queja", "sugerencia", "peticion"] = "mantenimiento"
+    title: str
+    description: str
+
+
+class TicketUpdate(BaseModel):
+    status: Optional[Literal["abierto", "en_proceso", "resuelto"]] = None
+    response: Optional[str] = None
+
+
+# ---------- Pre-autorización visitantes ----------
+class VisitorAuth(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    resident_id: str
+    apartment_id: Optional[str] = None
+    visitor_name: str
+    document_id: str = ""
+    expected_date: str  # YYYY-MM-DD
+    notes: str = ""
+    used: bool = False
+    created_at: str = Field(default_factory=now_iso)
+
+
+class VisitorAuthInput(BaseModel):
+    visitor_name: str
+    document_id: str = ""
+    expected_date: str
+    notes: str = ""
+
+
+# ---------- Consejo Administrativo ----------
+class CouncilMeeting(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    date: str  # YYYY-MM-DD
+    attendees: List[str] = []
+    agenda: str = ""
+    minutes: str = ""
+    decisions: str = ""
+    created_by: str
+    created_at: str = Field(default_factory=now_iso)
+
+
+class CouncilMeetingInput(BaseModel):
+    title: str
+    date: str
+    attendees: List[str] = []
+    agenda: str = ""
+    minutes: str = ""
+    decisions: str = ""
 
 
 # ---------------- Auth Endpoints ----------------
@@ -408,6 +501,12 @@ async def list_reservations(user: dict = Depends(get_current_user)):
     return rs
 
 
+@api.get("/reservations/admin")
+async def list_all_reservations_full(admin: dict = Depends(require_roles("admin"))):
+    rs = await db.reservations.find({}, {"_id": 0}).sort("date", -1).to_list(2000)
+    return rs
+
+
 @api.get("/reservations/all")
 async def list_all_reservations(user: dict = Depends(get_current_user)):
     """Lightweight view to check availability — returns area+date+time_slot only."""
@@ -446,6 +545,129 @@ async def cancel_reservation(r_id: str, user: dict = Depends(get_current_user)):
     if user["role"] == "residente" and r["user_id"] != user["id"]:
         raise HTTPException(403, "No puedes cancelar reservas de otros")
     await db.reservations.update_one({"id": r_id}, {"$set": {"status": "cancelada"}})
+    return {"ok": True}
+
+
+# ---------------- Vehículos ----------------
+@api.get("/vehicles")
+async def list_vehicles(user: dict = Depends(get_current_user)):
+    query = {}
+    if user["role"] == "residente":
+        query["apartment_id"] = user.get("apartment_id")
+    vs = await db.vehicles.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return vs
+
+
+@api.post("/vehicles", response_model=Vehicle)
+async def create_vehicle(data: VehicleInput, user: dict = Depends(get_current_user)):
+    if user["role"] == "residente" and data.apartment_id != user.get("apartment_id"):
+        raise HTTPException(403, "Solo puedes registrar vehículos de tu apartamento")
+    v = Vehicle(**data.model_dump())
+    await db.vehicles.insert_one(v.model_dump())
+    return v
+
+
+@api.delete("/vehicles/{v_id}")
+async def delete_vehicle(v_id: str, user: dict = Depends(get_current_user)):
+    veh = await db.vehicles.find_one({"id": v_id}, {"_id": 0})
+    if not veh:
+        raise HTTPException(404, "Vehículo no encontrado")
+    if user["role"] == "residente" and veh["apartment_id"] != user.get("apartment_id"):
+        raise HTTPException(403, "No autorizado")
+    await db.vehicles.delete_one({"id": v_id})
+    return {"ok": True}
+
+
+# ---------------- PQRS / Tickets ----------------
+@api.get("/tickets")
+async def list_tickets(user: dict = Depends(get_current_user)):
+    query = {}
+    if user["role"] == "residente":
+        query["user_id"] = user["id"]
+    ts = await db.tickets.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return ts
+
+
+@api.post("/tickets", response_model=Ticket)
+async def create_ticket(data: TicketInput, user: dict = Depends(require_roles("residente", "admin"))):
+    t = Ticket(
+        user_id=user["id"],
+        apartment_id=user.get("apartment_id"),
+        **data.model_dump(),
+    )
+    await db.tickets.insert_one(t.model_dump())
+    return t
+
+
+@api.patch("/tickets/{t_id}")
+async def update_ticket(t_id: str, data: TicketUpdate, admin: dict = Depends(require_roles("admin"))):
+    upd = {k: v for k, v in data.model_dump().items() if v is not None}
+    if not upd:
+        raise HTTPException(400, "Nada que actualizar")
+    upd["updated_at"] = now_iso()
+    res = await db.tickets.update_one({"id": t_id}, {"$set": upd})
+    if res.matched_count == 0:
+        raise HTTPException(404, "Ticket no encontrado")
+    return {"ok": True}
+
+
+# ---------------- Pre-autorización de visitantes ----------------
+@api.get("/visitor-auths")
+async def list_visitor_auths(user: dict = Depends(get_current_user)):
+    query = {}
+    if user["role"] == "residente":
+        query["resident_id"] = user["id"]
+    rows = await db.visitor_auths.find(query, {"_id": 0}).sort("expected_date", -1).to_list(500)
+    return rows
+
+
+@api.post("/visitor-auths", response_model=VisitorAuth)
+async def create_visitor_auth(data: VisitorAuthInput, user: dict = Depends(require_roles("residente", "admin"))):
+    a = VisitorAuth(
+        resident_id=user["id"],
+        apartment_id=user.get("apartment_id"),
+        **data.model_dump(),
+    )
+    await db.visitor_auths.insert_one(a.model_dump())
+    return a
+
+
+@api.patch("/visitor-auths/{a_id}/use")
+async def use_visitor_auth(a_id: str, user: dict = Depends(require_roles("admin", "portero"))):
+    res = await db.visitor_auths.update_one({"id": a_id}, {"$set": {"used": True}})
+    if res.matched_count == 0:
+        raise HTTPException(404, "Autorización no encontrada")
+    return {"ok": True}
+
+
+@api.delete("/visitor-auths/{a_id}")
+async def delete_visitor_auth(a_id: str, user: dict = Depends(get_current_user)):
+    row = await db.visitor_auths.find_one({"id": a_id}, {"_id": 0})
+    if not row:
+        raise HTTPException(404, "No encontrado")
+    if user["role"] == "residente" and row["resident_id"] != user["id"]:
+        raise HTTPException(403, "No autorizado")
+    await db.visitor_auths.delete_one({"id": a_id})
+    return {"ok": True}
+
+
+# ---------------- Consejo Administrativo ----------------
+@api.get("/council")
+async def list_council(user: dict = Depends(get_current_user)):
+    rows = await db.council_meetings.find({}, {"_id": 0}).sort("date", -1).to_list(500)
+    return rows
+
+
+@api.post("/council", response_model=CouncilMeeting)
+async def create_council(data: CouncilMeetingInput, admin: dict = Depends(require_roles("admin"))):
+    m = CouncilMeeting(created_by=admin["name"], **data.model_dump())
+    await db.council_meetings.insert_one(m.model_dump())
+    return m
+
+
+@api.delete("/council/{m_id}")
+async def delete_council(m_id: str, admin: dict = Depends(require_roles("admin"))):
+    await db.council_meetings.delete_one({"id": m_id})
     return {"ok": True}
 
 
