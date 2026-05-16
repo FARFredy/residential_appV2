@@ -38,7 +38,7 @@ export default function AdminDashboard() {
         setStats(s.data);
         setRecent(ann.data.slice(0, 3));
       } catch (err) {
-        console.error("Error cargando dashboard", err);
+        // toast.error muestra feedback al usuario; evitamos console.error en producción
         toast.error(errMsg(err));
       }
     })();

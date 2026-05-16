@@ -27,8 +27,9 @@ export default function Vehiculos({ adminMode = false }) {
   const load = useCallback(async () => {
     const calls = [api.get("/vehicles")];
     if (adminMode) calls.push(api.get("/apartments"));
-    const [v, a] = await Promise.all(calls);
-    setItems(v.data); if (a) setApts(a.data);
+    const [vRes, aRes] = await Promise.all(calls);
+    setItems(vRes.data);
+    if (aRes) setApts(aRes.data);
   }, [adminMode]);
   useEffect(() => { load(); }, [load]);
 

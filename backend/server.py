@@ -756,39 +756,46 @@ async def root():
 
 
 # ---------------- Seeding ----------------
-async def seed():
-    # Admin
+# Sembrado de datos. Cada sub-función es idempotente: verifica si el dato ya
+# existe antes de insertar para que sea seguro ejecutarse en cada arranque.
+
+async def _seed_admin() -> None:
+    """Crea el usuario admin desde ADMIN_EMAIL/ADMIN_PASSWORD del .env si no existe."""
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@conjunto.com")
     admin_password = os.environ.get("ADMIN_PASSWORD", "admin123")
-    existing_admin = await db.users.find_one({"email": admin_email})
-    if not existing_admin:
-        await db.users.insert_one({
-            "id": str(uuid.uuid4()),
-            "email": admin_email,
-            "password_hash": hash_password(admin_password),
-            "name": "Administrador General",
-            "role": "admin",
-            "apartment_id": None,
-            "created_at": now_iso(),
-        })
+    if await db.users.find_one({"email": admin_email}):
+        return
+    await db.users.insert_one({
+        "id": str(uuid.uuid4()),
+        "email": admin_email,
+        "password_hash": hash_password(admin_password),
+        "name": "Administrador General",
+        "role": "admin",
+        "apartment_id": None,
+        "created_at": now_iso(),
+    })
 
-    # Seed sample apartments if none
-    apt_count = await db.apartments.count_documents({})
-    if apt_count == 0:
-        apts = []
-        for tower in ["A", "B"]:
-            for floor in range(1, 4):
-                for unit in [1, 2]:
-                    apt = Apartment(
-                        number=f"{tower}{floor}0{unit}",
-                        tower=f"Torre {tower}",
-                        owner_name=f"Familia {tower}{floor}{unit}",
-                        monthly_fee=250000 + (floor * 10000),
-                    )
-                    apts.append(apt.model_dump())
-        await db.apartments.insert_many(apts)
 
-    # Seed sample portero & resident
+async def _seed_apartments() -> None:
+    """Inserta 12 apartamentos (2 torres × 3 pisos × 2 unidades) si la colección está vacía."""
+    if await db.apartments.count_documents({}) > 0:
+        return
+    apts = []
+    for tower in ["A", "B"]:
+        for floor in range(1, 4):
+            for unit in [1, 2]:
+                apt = Apartment(
+                    number=f"{tower}{floor}0{unit}",
+                    tower=f"Torre {tower}",
+                    owner_name=f"Familia {tower}{floor}{unit}",
+                    monthly_fee=250000 + (floor * 10000),
+                )
+                apts.append(apt.model_dump())
+    await db.apartments.insert_many(apts)
+
+
+async def _seed_demo_users() -> None:
+    """Crea cuentas demo de portero y residente para facilitar las pruebas."""
     sample_apt = await db.apartments.find_one({}, {"_id": 0})
     if not await db.users.find_one({"email": "portero@conjunto.com"}):
         await db.users.insert_one({
@@ -811,30 +818,45 @@ async def seed():
             "created_at": now_iso(),
         })
 
-    # Sample payments
-    if await db.payments.count_documents({}) == 0:
-        all_apts = await db.apartments.find({}, {"_id": 0}).to_list(1000)
-        for apt in all_apts[:6]:
-            for period, status in [("2026-01", "pagado"), ("2026-02", "pendiente")]:
-                p = Payment(
-                    apartment_id=apt["id"],
-                    amount=apt["monthly_fee"],
-                    period=period,
-                    status=status,
-                )
-                if status == "pagado":
-                    p.paid_at = now_iso()
-                await db.payments.insert_one(p.model_dump())
 
-    # Sample announcement
-    if await db.announcements.count_documents({}) == 0:
-        a = Announcement(
-            title="Bienvenidos al portal",
-            body="Estamos estrenando nuestra plataforma. Cualquier novedad, escríbanos.",
-            priority="info",
-            created_by="Administrador General",
-        )
-        await db.announcements.insert_one(a.model_dump())
+async def _seed_sample_payments() -> None:
+    """Inserta una pareja de pagos por apto (uno pagado, uno pendiente) si no hay pagos."""
+    if await db.payments.count_documents({}) > 0:
+        return
+    all_apts = await db.apartments.find({}, {"_id": 0}).to_list(1000)
+    for apt in all_apts[:6]:
+        for period, status in [("2026-01", "pagado"), ("2026-02", "pendiente")]:
+            p = Payment(
+                apartment_id=apt["id"],
+                amount=apt["monthly_fee"],
+                period=period,
+                status=status,
+            )
+            if status == "pagado":
+                p.paid_at = now_iso()
+            await db.payments.insert_one(p.model_dump())
+
+
+async def _seed_welcome_announcement() -> None:
+    """Crea un anuncio de bienvenida si no existe ninguno."""
+    if await db.announcements.count_documents({}) > 0:
+        return
+    a = Announcement(
+        title="Bienvenidos al portal",
+        body="Estamos estrenando nuestra plataforma. Cualquier novedad, escríbanos.",
+        priority="info",
+        created_by="Administrador General",
+    )
+    await db.announcements.insert_one(a.model_dump())
+
+
+async def seed() -> None:
+    """Orquesta el sembrado completo. Cada paso es idempotente."""
+    await _seed_admin()
+    await _seed_apartments()
+    await _seed_demo_users()
+    await _seed_sample_payments()
+    await _seed_welcome_announcement()
 
 
 @app.on_event("startup")
