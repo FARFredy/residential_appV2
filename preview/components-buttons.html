@@ -1,0 +1,42 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:26px 28px;color:var(--ink)}
+  .col{display:flex;flex-direction:column;gap:16px}
+  .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .lbl{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-3);width:78px;flex:none}
+  button{font-family:var(--font-sans);font-weight:600;font-size:15px;border:none;cursor:pointer;border-radius:var(--r-md);padding:12px 22px;display:inline-flex;align-items:center;gap:8px}
+  .primary{background:var(--green);color:#fff}
+  .primary.hover{background:var(--green-strong)}
+  .secondary{background:var(--surface-2);color:var(--ink)}
+  .ghost{background:transparent;color:var(--green);padding:12px 14px}
+  .clay{background:var(--clay);color:#fff}
+  .disabled{background:var(--surface-3);color:var(--ink-3);cursor:not-allowed}
+  .pill{border-radius:var(--r-pill)}
+  .ring{box-shadow:var(--ring)}
+</style>
+</head>
+<body>
+  <div class="col">
+    <div class="row">
+      <span class="lbl">default</span>
+      <button class="primary">Pagar cuota</button>
+      <button class="secondary">Ver detalle</button>
+      <button class="ghost">Cancelar</button>
+      <button class="clay">Solicitar demo</button>
+    </div>
+    <div class="row">
+      <span class="lbl">states</span>
+      <button class="primary hover">Hover</button>
+      <button class="primary ring">Focus</button>
+      <button class="primary pill">Pill / CTA</button>
+      <button class="disabled" disabled>Deshabilitado</button>
+    </div>
+  </div>
+</body>
+</html>

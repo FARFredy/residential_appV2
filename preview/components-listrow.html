@@ -1,0 +1,42 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  html,body{margin:0}
+  body{background:var(--paper);font-family:var(--font-sans);padding:22px 26px;color:var(--ink)}
+  .list{display:flex;flex-direction:column;gap:10px;max-width:600px}
+  .row{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:14px 16px}
+  .ic{width:42px;height:42px;border-radius:var(--r-md);background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+  .ic.clay{background:var(--clay-soft);color:var(--clay-strong)}
+  .ic svg{width:21px;height:21px}
+  .body{flex:1;min-width:0}
+  .ttl{font-size:15px;font-weight:600;color:var(--ink)}
+  .sub{font-size:13px;color:var(--ink-2);margin-top:1px}
+  .amt{font-family:var(--font-mono);font-weight:600;font-size:15px;color:var(--ink)}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-pill);font-size:12px;font-weight:600}
+  .chev{color:var(--ink-3)}
+  .chev svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+  <div class="list">
+    <div class="row">
+      <div class="ic"><i data-lucide="receipt"></i></div>
+      <div class="body"><div class="ttl">Cuota de administración · marzo</div><div class="sub">Vence el 15 mar · Torre A 501</div></div>
+      <span class="amt">$ 450.000</span>
+      <span class="chev"><i data-lucide="chevron-right"></i></span>
+    </div>
+    <div class="row">
+      <div class="ic clay"><i data-lucide="car"></i></div>
+      <div class="body"><div class="ttl">Reserva · Salón comunal</div><div class="sub">Sáb 22 mar · 4:00–8:00 pm</div></div>
+      <span class="badge" style="background:var(--income-soft);color:var(--income)">Confirmada</span>
+      <span class="chev"><i data-lucide="chevron-right"></i></span>
+    </div>
+  </div>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

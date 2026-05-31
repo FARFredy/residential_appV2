@@ -1,0 +1,28 @@
+<!-- @dsCard group="Spacing" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--paper);font-family:var(--font-sans);padding:34px 30px;color:var(--ink)}
+  .row{display:flex;gap:26px;align-items:center}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .box{width:120px;height:74px;background:var(--surface);border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-2)}
+  .b-sm{box-shadow:var(--shadow-sm)}
+  .b-md{box-shadow:var(--shadow-md)}
+  .b-lg{box-shadow:var(--shadow-lg)}
+  .b-ink{box-shadow:var(--shadow-card-ink);background:var(--card-ink);color:var(--ink-on-dark)}
+  .tok{font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="cell"><div class="box b-sm">sm</div><span class="tok">shadow-sm</span></div>
+    <div class="cell"><div class="box b-md">md</div><span class="tok">shadow-md</span></div>
+    <div class="cell"><div class="box b-lg">lg</div><span class="tok">shadow-lg</span></div>
+    <div class="cell"><div class="box b-ink">ink</div><span class="tok">card-ink</span></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* ============================================================
+   PATIO — Admin panel (web) styles
+   Consumes ../../colors_and_type.css. Prefix: .ad-
+   ============================================================ */
+*{box-sizing:border-box}
+
+.ad-app{display:flex;height:100%;width:100%;background:var(--paper);font-family:var(--font-sans);color:var(--ink);overflow:hidden}
+
+/* ---------- Sidebar (deep green) ---------- */
+.ad-side{width:236px;flex:none;background:var(--card-ink);color:var(--ink-on-dark);display:flex;flex-direction:column;padding:20px 14px}
+.ad-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+.ad-brand img{width:34px;height:34px}
+.ad-brand .w{font-weight:800;font-size:20px;letter-spacing:-0.02em;color:#fff}
+.ad-brand .w .dot{color:var(--clay)}
+.ad-conj{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+  border-radius:var(--r-md);padding:9px 11px;margin-bottom:16px;cursor:pointer}
+.ad-conj .ci{width:30px;height:30px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.ad-conj .cn{flex:1;min-width:0}
+.ad-conj .cn .t{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-conj .cn .s{font-size:11px;color:rgba(244,243,236,.55)}
+.ad-conj .ch{color:rgba(244,243,236,.5)}
+.ad-navlabel{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(244,243,236,.4);padding:14px 10px 8px}
+.ad-nav{display:flex;flex-direction:column;gap:2px}
+.ad-navitem{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:var(--r-md);color:rgba(244,243,236,.72);
+  font-size:14px;font-weight:600;cursor:pointer;background:none;border:none;font-family:var(--font-sans);text-align:left;width:100%;transition:all var(--dur-fast)}
+.ad-navitem .lic{width:19px;height:19px;flex:none}
+.ad-navitem:hover{background:rgba(255,255,255,.06);color:#fff}
+.ad-navitem.on{background:var(--green);color:#fff}
+.ad-navitem .badge{margin-left:auto;background:var(--clay);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+.ad-navitem.on .badge{background:rgba(255,255,255,.25)}
+.ad-side .spacer{flex:1}
+.ad-userside{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid rgba(255,255,255,.08);margin-top:8px}
+.ad-userside .av{width:34px;height:34px;border-radius:50%;background:var(--clay);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.ad-userside .un{font-size:13px;font-weight:600;color:#fff;line-height:1.2}
+.ad-userside .ur{font-size:11px;color:rgba(244,243,236,.5)}
+
+/* ---------- Main column ---------- */
+.ad-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.ad-top{height:64px;flex:none;background:color-mix(in srgb, var(--surface) 82%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--hairline);
+  display:flex;align-items:center;gap:16px;padding:0 26px}
+.ad-top h1{font-size:20px;font-weight:800;letter-spacing:-0.02em;margin:0}
+.ad-top .grow{flex:1}
+.ad-search{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-pill);
+  padding:9px 15px;width:280px;color:var(--ink-3)}
+.ad-search input{border:none;background:none;outline:none;font-family:var(--font-sans);font-size:14px;color:var(--ink);width:100%}
+.ad-search .lic{width:17px;height:17px;flex:none}
+.ad-top .tbtn{width:40px;height:40px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--hairline);
+  display:flex;align-items:center;justify-content:center;color:var(--ink);position:relative;cursor:pointer}
+.ad-top .tbtn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--clay);border:2px solid var(--surface)}
+
+.ad-content{flex:1;overflow-y:auto;padding:26px}
+.ad-content::-webkit-scrollbar{width:10px}
+.ad-content::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:99px;border:3px solid var(--paper)}
+
+.ad-pagehead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.ad-pagehead .pt{font-size:25px;font-weight:800;letter-spacing:-0.02em;margin:0}
+.ad-pagehead .ps{font-size:14px;color:var(--ink-2);margin-top:4px}
+
+/* ---------- Buttons ---------- */
+.ad-btn{font-family:var(--font-sans);font-weight:600;font-size:14px;border:none;cursor:pointer;border-radius:var(--r-md);
+  padding:11px 18px;display:inline-flex;align-items:center;gap:8px;transition:all var(--dur-fast)}
+.ad-btn .lic{width:17px;height:17px}
+.ad-btn-primary{background:var(--green);color:#fff}
+.ad-btn-primary:hover{background:var(--green-strong)}
+.ad-btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--hairline)}
+.ad-btn-ghost:hover{background:var(--surface-2)}
+
+/* ---------- KPI cards ---------- */
+.ad-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.ad-kpi{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:18px}
+.ad-kpi .kh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ad-kpi .ki{width:38px;height:38px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center}
+.ad-kpi .ki.green{background:var(--green-soft);color:var(--green)}
+.ad-kpi .ki.clay{background:var(--clay-soft);color:var(--clay-strong)}
+.ad-kpi .ki.amber{background:var(--warning-soft);color:var(--warning)}
+.ad-kpi .ki.info{background:var(--info-soft);color:var(--info)}
+.ad-kpi .kt{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.ad-kpi .kv{font-size:28px;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.ad-kpi .kd{font-size:12px;font-weight:600;margin-top:6px;display:inline-flex;align-items:center;gap:4px}
+.ad-kpi .kd.up{color:var(--income)} .ad-kpi .kd.down{color:var(--expense)} .ad-kpi .kd.muted{color:var(--ink-3)}
+.ad-kpi .kd .lic{width:14px;height:14px}
+
+/* ---------- Panels / grid ---------- */
+.ad-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.ad-panel{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);overflow:hidden}
+.ad-panel .ph{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--hairline)}
+.ad-panel .ph h3{font-size:15px;font-weight:700;margin:0}
+.ad-panel .ph a{font-size:13px;font-weight:600;color:var(--green);text-decoration:none;cursor:pointer}
+.ad-panel .pb{padding:6px 0}
+.ad-panel .pb.pad{padding:18px}
+
+/* ---------- Chart (CSS bars) ---------- */
+.ad-chart{display:flex;align-items:flex-end;gap:14px;height:170px;padding:18px 18px 0}
+.ad-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;height:100%;justify-content:flex-end}
+.ad-bar .col{width:60%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--green-soft)}
+.ad-bar.on .col{background:var(--green)}
+.ad-bar .bl{font-size:11px;color:var(--ink-3);font-weight:600}
+.ad-bar.on .bl{color:var(--ink)}
+.ad-chart-foot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px 18px}
+.ad-chart-foot .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+
+/* ---------- Tables ---------- */
+.ad-table{width:100%;border-collapse:collapse;font-size:14px}
+.ad-table thead th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+  padding:11px 18px;border-bottom:1px solid var(--hairline);white-space:nowrap}
+.ad-table thead th.r,.ad-table td.r{text-align:right}
+.ad-table tbody td{padding:13px 18px;border-bottom:1px solid var(--hairline);color:var(--ink)}
+.ad-table tbody tr:last-child td{border-bottom:none}
+.ad-table tbody tr{cursor:pointer;transition:background var(--dur-fast)}
+.ad-table tbody tr:hover{background:var(--green-softer)}
+.ad-table .num{font-family:var(--font-mono);font-weight:600;font-variant-numeric:tabular-nums}
+.ad-unit{display:flex;align-items:center;gap:11px}
+.ad-unit .av{width:34px;height:34px;border-radius:9px;background:var(--surface-2);color:var(--ink-2);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;flex:none}
+.ad-unit .nm{font-weight:600}
+.ad-unit .sb{font-size:12px;color:var(--ink-2)}
+
+/* ---------- Badge ---------- */
+.ad-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-pill);font-size:12px;font-weight:600;white-space:nowrap}
+.ad-badge .d{width:7px;height:7px;border-radius:50%}
+.ad-b-green{background:var(--income-soft);color:var(--income)} .ad-b-green .d{background:var(--income)}
+.ad-b-red{background:var(--expense-soft);color:var(--expense)} .ad-b-red .d{background:var(--expense)}
+.ad-b-amber{background:var(--warning-soft);color:var(--warning)} .ad-b-amber .d{background:var(--warning)}
+.ad-b-info{background:var(--info-soft);color:var(--info)} .ad-b-info .d{background:var(--info)}
+
+/* ---------- Activity list (right panel) ---------- */
+.ad-act{display:flex;align-items:flex-start;gap:12px;padding:13px 18px;border-bottom:1px solid var(--hairline)}
+.ad-act:last-child{border-bottom:none}
+.ad-act .ic{width:34px;height:34px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex:none}
+.ad-act .ic .lic{width:18px;height:18px}
+.ad-act .at{font-size:13.5px;font-weight:600;line-height:1.3}
+.ad-act .as{font-size:12px;color:var(--ink-2);margin-top:2px}
+.ad-act .am{margin-left:auto;font-size:11px;color:var(--ink-3);white-space:nowrap}
+
+/* ---------- Toolbar (filters above tables) ---------- */
+.ad-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ad-tabs{display:flex;background:var(--surface-2);border-radius:var(--r-pill);padding:4px;gap:2px}
+.ad-tabs button{border:none;background:none;font-family:var(--font-sans);font-weight:600;font-size:13px;color:var(--ink-2);
+  padding:8px 16px;border-radius:var(--r-pill);cursor:pointer}
+.ad-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+
+/* ---------- PQR cards ---------- */
+.ad-pqr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.ad-col h4{font-size:13px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.ad-col h4 .cnt{background:var(--surface-3);color:var(--ink-2);font-size:11px;border-radius:999px;padding:1px 8px}
+.ad-ticket{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-md);padding:14px;margin-bottom:10px;cursor:pointer;transition:all var(--dur-fast)}
+.ad-ticket:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.ad-ticket .tk{font-size:11px;color:var(--ink-3);font-weight:600;margin-bottom:6px}
+.ad-ticket .tt{font-size:14px;font-weight:600;line-height:1.35;margin-bottom:10px}
+.ad-ticket .tf{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.ad-ticket .tf .av{width:24px;height:24px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px}
+
+/* ---------- Theme switch (topbar) ---------- */
+.ad-theme{display:flex;align-items:center;gap:7px}
+.ad-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--hairline);cursor:pointer;padding:0;transition:transform var(--dur-fast)}
+.ad-dot:hover{transform:scale(1.12)}
+.ad-dot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+.ad-theme-sep{width:1px;height:22px;background:var(--hairline);margin:0 3px}
+
+/* ---------- Consejo member cards ---------- */
+.ad-members{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ad-member{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:18px;text-align:center}
+.ad-member .av{width:54px;height:54px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:18px;margin:0 auto 12px}
+.ad-member .mn{font-size:15px;font-weight:700}
+.ad-member .mr{font-size:12.5px;color:var(--green);font-weight:600;margin-top:2px}
+.ad-member .mu{font-size:12px;color:var(--ink-2);margin-top:6px}
+.ad-member .mt{font-size:12px;color:var(--ink-3);font-family:var(--font-mono);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:5px}
+.ad-member .mt .lic{width:13px;height:13px}
+
+/* ---------- Quorum ring (admin) ---------- */
+.ad-quorum-ring{width:74px;height:74px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.ad-quorum-ring span{width:56px;height:56px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--ink)}
+
+/* ---------- Result bars (admin) ---------- */
+.ad-result{margin-bottom:13px}
+.ad-result .rl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.ad-result .rt{height:10px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.ad-result .rf{height:100%;border-radius:999px;background:var(--green)}
+.ad-result.b .rf{background:var(--expense)}
+.ad-result.c .rf{background:var(--ink-3)}

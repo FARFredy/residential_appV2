@@ -1,0 +1,40 @@
+<!-- @dsCard group="Brand" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--paper);font-family:var(--font-sans);padding:28px 32px;color:var(--ink)}
+  .row{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .lockup{display:flex;align-items:center;gap:14px}
+  .lockup img{width:56px;height:56px;display:block}
+  .word{font-weight:800;font-size:40px;letter-spacing:-0.03em;color:var(--ink)}
+  .word .dot{color:var(--clay)}
+  .tag{font-size:13px;color:var(--ink-2);margin-top:2px}
+  .chip{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:var(--r-lg);background:var(--card-ink)}
+  .chip img{width:40px;height:40px}
+  .chip .word{font-size:28px;color:var(--ink-on-dark)}
+  .divider{width:1px;align-self:stretch;background:var(--hairline)}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <div class="lockup">
+        <img src="../assets/patio-mark.svg" alt="Patio">
+        <div>
+          <div class="word">Patio<span class="dot">.</span></div>
+          <div class="tag">Tu comunidad, sin caos.</div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="chip">
+      <img src="../assets/patio-mark.svg" alt="Patio">
+      <div class="word">Patio<span class="dot" style="color:var(--clay)">.</span></div>
+    </div>
+  </div>
+</body>
+</html>

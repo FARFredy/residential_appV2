@@ -1,0 +1,26 @@
+<!-- @dsCard group="Colors" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:24px 28px;color:var(--ink)}
+  .row{display:flex;gap:14px}
+  .sw{flex:1;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--hairline)}
+  .chip{height:72px}
+  .info{padding:8px 10px}
+  .name{font-size:13px;font-weight:600}
+  .hex{font-family:var(--font-mono);font-size:11px;color:var(--ink-2);margin-top:2px}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw"><div class="chip" style="background:var(--green)"></div><div class="info"><div class="name">green</div><div class="hex">#0F6B57</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--green-strong)"></div><div class="info"><div class="name">green-strong</div><div class="hex">#0B4E40</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--green-soft)"></div><div class="info"><div class="name">green-soft</div><div class="hex">#E3F0EB</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--green-softer)"></div><div class="info"><div class="name">green-softer</div><div class="hex">#F0F7F3</div></div></div>
+  </div>
+</body>
+</html>

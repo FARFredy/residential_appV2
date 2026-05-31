@@ -1,0 +1,29 @@
+<!-- @dsCard group="Colors" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:24px 28px;color:var(--ink)}
+  .row{display:flex;gap:12px}
+  .sw{flex:1;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--hairline)}
+  .chip{height:64px}
+  .info{padding:7px 9px}
+  .name{font-size:12px;font-weight:600}
+  .hex{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-2);margin-top:2px}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw"><div class="chip" style="background:var(--paper)"></div><div class="info"><div class="name">paper</div><div class="hex">#FAF8F3</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--surface)"></div><div class="info"><div class="name">surface</div><div class="hex">#FFFFFF</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--surface-2)"></div><div class="info"><div class="name">surface-2</div><div class="hex">#F2EFE8</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--surface-3)"></div><div class="info"><div class="name">surface-3</div><div class="hex">#EBE7DD</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink)"></div><div class="info"><div class="name">ink</div><div class="hex">#1A1B18</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-2)"></div><div class="info"><div class="name">ink-2</div><div class="hex">#696A62</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-3)"></div><div class="info"><div class="name">ink-3</div><div class="hex">#9A998D</div></div></div>
+  </div>
+</body>
+</html>

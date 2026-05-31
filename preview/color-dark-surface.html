@@ -1,0 +1,27 @@
+<!-- @dsCard group="Colors" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--paper);font-family:var(--font-sans);padding:24px 28px;color:var(--ink)}
+  .card{background:radial-gradient(120% 140% at 85% 0%, var(--card-ink-2) 0%, var(--card-ink) 55%);border-radius:var(--r-xl);padding:22px 24px;color:var(--ink-on-dark);box-shadow:var(--shadow-card-ink);max-width:560px}
+  .ey{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,243,236,.6);font-weight:600}
+  .bal{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;font-size:42px;margin:6px 0 2px}
+  .bal .cur{color:rgba(244,243,236,.55);font-weight:600;font-size:24px;margin-right:6px}
+  .sub{font-size:13px;color:rgba(244,243,236,.7)}
+  .pill{display:inline-flex;align-items:center;gap:7px;margin-top:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);padding:7px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:600}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#5FD0A8}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="ey">Estado de cuenta · Torre A · 501</div>
+    <div class="bal"><span class="cur">$</span>0</div>
+    <div class="sub">Tu unidad está al día. Próxima cuota: 1 abr.</div>
+    <span class="pill"><span class="dot"></span>Al día</span>
+  </div>
+</body>
+</html>

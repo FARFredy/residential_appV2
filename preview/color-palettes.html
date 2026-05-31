@@ -1,0 +1,26 @@
+<!-- @dsCard group="Colors" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:22px 26px;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .pal{display:flex;flex-direction:column;gap:8px}
+  .sw{display:flex;height:52px;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--hairline)}
+  .sw span{flex:1}
+  .nm{font-size:13px;font-weight:700}
+  .hx{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="pal"><div class="sw"><span style="background:#0F6B57"></span><span style="background:#D9633C"></span></div><div class="nm">Pino</div><div class="hx">#0F6B57 · #D9633C</div></div>
+    <div class="pal"><div class="sw"><span style="background:#1466A6"></span><span style="background:#E08A3C"></span></div><div class="nm">Océano</div><div class="hx">#1466A6 · #E08A3C</div></div>
+    <div class="pal"><div class="sw"><span style="background:#8C2F4C"></span><span style="background:#CB9140"></span></div><div class="nm">Vino</div><div class="hx">#8C2F4C · #CB9140</div></div>
+    <div class="pal"><div class="sw"><span style="background:#A65A2E"></span><span style="background:#2E7D6E"></span></div><div class="nm">Bronce</div><div class="hx">#A65A2E · #2E7D6E</div></div>
+  </div>
+</body>
+</html>

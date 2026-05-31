@@ -1,0 +1,5 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Patio">
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#0F6B57"></rect>
+  <path d="M19 47 V31 a13 13 0 0 1 26 0 V47" stroke="#FAF8F3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>
+  <path d="M15 47 H49" stroke="#D9633C" stroke-width="5" stroke-linecap="round"></path>
+</svg>

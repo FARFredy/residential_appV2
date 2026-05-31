@@ -1,0 +1,40 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:24px 28px;color:var(--ink)}
+  .row{display:flex;gap:20px}
+  .field{flex:1;display:flex;flex-direction:column;gap:7px}
+  label{font-size:13px;font-weight:600;color:var(--ink)}
+  .input{background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--r-md);padding:13px 15px;font-family:var(--font-sans);font-size:15px;color:var(--ink);display:flex;align-items:center;gap:10px}
+  .input.placeholder{color:var(--ink-3)}
+  .input.focus{background:var(--surface);border-color:var(--green);box-shadow:var(--ring)}
+  .hint{font-size:12px;color:var(--ink-3)}
+  .err .input{border-color:var(--expense);background:var(--surface)}
+  .err .hint{color:var(--expense)}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="field">
+      <label>Nombre del conjunto</label>
+      <div class="input">Conjunto Los Almendros</div>
+      <span class="hint">Como aparecerá para los residentes.</span>
+    </div>
+    <div class="field">
+      <label>Número de unidades</label>
+      <div class="input focus">124<span style="margin-left:auto;width:1px;height:18px;background:var(--green)"></span></div>
+      <span class="hint" style="color:var(--green)">Plan Estándar (61–200)</span>
+    </div>
+    <div class="field err">
+      <label>Correo electrónico</label>
+      <div class="input">admin@correo</div>
+      <span class="hint">Ingresa un correo válido.</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!-- @dsCard group="Components" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  html,body{margin:0}
+  body{background:var(--paper);font-family:var(--font-sans);padding:24px 28px;color:var(--ink);display:flex;flex-direction:column;gap:18px}
+  /* segmented control */
+  .seg{display:inline-flex;background:var(--surface-2);border-radius:var(--r-pill);padding:4px;gap:2px;width:fit-content}
+  .seg button{border:none;background:transparent;font-family:var(--font-sans);font-weight:600;font-size:14px;color:var(--ink-2);padding:9px 20px;border-radius:var(--r-pill);cursor:pointer}
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+  /* bottom nav */
+  .nav{display:flex;justify-content:space-between;background:rgba(250,248,243,.85);backdrop-filter:blur(12px);border:1px solid var(--hairline);border-radius:var(--r-xl);padding:10px 16px;max-width:420px;box-shadow:var(--shadow-md)}
+  .navitem{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-3);font-size:11px;font-weight:600}
+  .navitem .pill{width:46px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-pill)}
+  .navitem.on{color:var(--green)}
+  .navitem.on .pill{background:var(--green-soft)}
+  .navitem svg{width:21px;height:21px}
+</style>
+</head>
+<body>
+  <div class="seg">
+    <button class="on">Mensual</button>
+    <button>Anual <span style="color:var(--clay)">–15%</span></button>
+  </div>
+  <nav class="nav">
+    <div class="navitem on"><span class="pill"><i data-lucide="home"></i></span>Inicio</div>
+    <div class="navitem"><span class="pill"><i data-lucide="wallet"></i></span>Cuotas</div>
+    <div class="navitem"><span class="pill"><i data-lucide="calendar-check"></i></span>Reservas</div>
+    <div class="navitem"><span class="pill"><i data-lucide="megaphone"></i></span>Avisos</div>
+    <div class="navitem"><span class="pill"><i data-lucide="user"></i></span>Perfil</div>
+  </nav>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

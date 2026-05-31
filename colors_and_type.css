@@ -1,0 +1,145 @@
+/* ============================================================
+   PATIO — Design Tokens
+   Residential-community management platform
+   Color · Typography · Spacing · Radii · Shadow · Motion
+   ------------------------------------------------------------
+   THEMING
+   - Palette  : set  data-palette="pino|oceano|vino|bronce"  on <html>
+   - Mode     : set  data-theme="dark"                       on <html>
+   Defaults (no attributes) = Pino · Light.
+   Soft tints are derived with color-mix(), so they auto-adapt to
+   the active surface (light or dark) and to the active palette.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ---- PALETTE (default = Pino) -------------------------- */
+  --primary:        #0F6B57;
+  --primary-strong: #0B4E40;
+  --accent:         #D9633C;
+  --accent-strong:  #BE4F2C;
+  --hero-a:         #11463A;   /* hero gradient (top) */
+  --hero-b:         #0C2620;   /* hero gradient (base) */
+
+  /* ---- NEUTRALS (default = Light · warm paper) ----------- */
+  --paper:     #FAF8F3;
+  --surface:   #FFFFFF;
+  --surface-2: #F2EFE8;
+  --surface-3: #EBE7DD;
+  --hairline:  #E6E1D6;
+  --ink:       #1A1B18;
+  --ink-2:     #696A62;
+  --ink-3:     #9A998D;
+  --ink-on-dark: #F4F3EC;
+
+  /* ---- DERIVED BRAND ALIASES (used across the system) ---- */
+  --green:        var(--primary);
+  --green-strong: var(--primary-strong);
+  --green-soft:   color-mix(in srgb, var(--primary) 13%, var(--surface));
+  --green-softer: color-mix(in srgb, var(--primary) 6%,  var(--surface));
+  --clay:        var(--accent);
+  --clay-strong: var(--accent-strong);
+  --clay-soft:   color-mix(in srgb, var(--accent) 15%, var(--surface));
+
+  --card-ink:   var(--hero-b);
+  --card-ink-2: var(--hero-a);
+
+  /* ---- SEMANTIC / STATUS (independent of palette) -------- */
+  --income:  #1C9A6F;  --income-soft:  color-mix(in srgb, var(--income) 14%,  var(--surface));
+  --expense: #D8513F;  --expense-soft: color-mix(in srgb, var(--expense) 13%, var(--surface));
+  --warning: #C2862B;  --warning-soft: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  --info:    #2C77C9;  --info-soft:    color-mix(in srgb, var(--info) 13%,    var(--surface));
+
+  /* ---- TYPOGRAPHY --------------------------------------- */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-display: 40px;  --lh-display: 1.05;  --ls-display: -0.02em;
+  --fs-h1:      32px;  --lh-h1:      1.10;  --ls-h1:      -0.02em;
+  --fs-h2:      26px;  --lh-h2:      1.15;  --ls-h2:      -0.015em;
+  --fs-h3:      21px;  --lh-h3:      1.25;  --ls-h3:      -0.01em;
+  --fs-title:   18px;  --lh-title:   1.30;  --ls-title:   -0.005em;
+  --fs-body:    16px;  --lh-body:    1.50;  --ls-body:     0;
+  --fs-sm:      14px;  --lh-sm:      1.45;  --ls-sm:       0;
+  --fs-caption: 13px;  --lh-caption: 1.40;  --ls-caption:  0;
+  --fs-micro:   11px;  --lh-micro:   1.30;  --ls-micro:    0.08em;
+
+  --w-regular: 400; --w-medium: 500; --w-semibold: 600; --w-bold: 700; --w-extra: 800;
+
+  /* ---- SPACING (4px base) ------------------------------- */
+  --sp-1: 4px;   --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
+  --sp-5: 20px;  --sp-6: 24px;  --sp-8: 32px;  --sp-10: 40px;
+  --sp-12: 48px; --sp-16: 64px;
+
+  /* ---- RADII -------------------------------------------- */
+  --r-xs: 8px; --r-sm: 12px; --r-md: 16px; --r-lg: 20px; --r-xl: 24px; --r-2xl: 32px; --r-pill: 999px;
+
+  /* ---- SHADOWS ------------------------------------------ */
+  --shadow-sm: 0 1px 2px rgba(26,27,24,0.05);
+  --shadow-md: 0 4px 16px rgba(26,27,24,0.07);
+  --shadow-lg: 0 14px 36px rgba(26,27,24,0.11);
+  --shadow-card-ink: 0 18px 40px rgba(12,38,32,0.30);
+  --ring: 0 0 0 4px var(--green-soft);
+
+  /* ---- MOTION ------------------------------------------- */
+  --ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 140ms; --dur-base: 220ms; --dur-slow: 360ms;
+}
+
+/* ============================================================
+   PALETTE VARIANTS (override brand + hero only)
+   ============================================================ */
+:root[data-palette="oceano"] {
+  --primary: #1466A6; --primary-strong: #0F4E80;
+  --accent:  #E08A3C; --accent-strong:  #C5722A;
+  --hero-a:  #10405E; --hero-b: #0A2433;
+}
+:root[data-palette="vino"] {
+  --primary: #8C2F4C; --primary-strong: #6F213A;
+  --accent:  #CB9140; --accent-strong:  #AD762C;
+  --hero-a:  #42203A; --hero-b: #251320;
+}
+:root[data-palette="bronce"] {
+  --primary: #A65A2E; --primary-strong: #824523;
+  --accent:  #2E7D6E; --accent-strong:  #225E52;
+  --hero-a:  #3A2A1C; --hero-b: #221811;
+}
+
+/* ============================================================
+   DARK MODE (override neutrals; hero becomes a richer
+   primary-tinted elevated panel so it reads on dark bg)
+   ============================================================ */
+:root[data-theme="dark"] {
+  --paper:     #111210;
+  --surface:   #1B1C18;
+  --surface-2: #232420;
+  --surface-3: #2C2D27;
+  --hairline:  #31322B;
+  --ink:       #F3F1EA;
+  --ink-2:     #ABAA9F;
+  --ink-3:     #74756B;
+  --hero-a: color-mix(in srgb, var(--primary) 55%, #0b0c0a);
+  --hero-b: color-mix(in srgb, var(--primary) 22%, #0b0c0a);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 6px 20px rgba(0,0,0,0.45);
+  --shadow-lg: 0 18px 44px rgba(0,0,0,0.55);
+  --shadow-card-ink: 0 18px 40px rgba(0,0,0,0.5);
+}
+
+/* ============================================================
+   SEMANTIC TYPE ROLES
+   ============================================================ */
+.t-display { font-family: var(--font-sans); font-weight: var(--w-extra);    font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); color: var(--ink); }
+.t-h1      { font-family: var(--font-sans); font-weight: var(--w-bold);     font-size: var(--fs-h1);      line-height: var(--lh-h1);      letter-spacing: var(--ls-h1);      color: var(--ink); }
+.t-h2      { font-family: var(--font-sans); font-weight: var(--w-bold);     font-size: var(--fs-h2);      line-height: var(--lh-h2);      letter-spacing: var(--ls-h2);      color: var(--ink); }
+.t-h3      { font-family: var(--font-sans); font-weight: var(--w-semibold); font-size: var(--fs-h3);      line-height: var(--lh-h3);      letter-spacing: var(--ls-h3);      color: var(--ink); }
+.t-title   { font-family: var(--font-sans); font-weight: var(--w-semibold); font-size: var(--fs-title);   line-height: var(--lh-title);   letter-spacing: var(--ls-title);   color: var(--ink); }
+.t-body    { font-family: var(--font-sans); font-weight: var(--w-regular);  font-size: var(--fs-body);    line-height: var(--lh-body);    color: var(--ink); }
+.t-sm      { font-family: var(--font-sans); font-weight: var(--w-regular);  font-size: var(--fs-sm);      line-height: var(--lh-sm);      color: var(--ink-2); }
+.t-caption { font-family: var(--font-sans); font-weight: var(--w-medium);   font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--ink-2); }
+.t-micro   { font-family: var(--font-sans); font-weight: var(--w-semibold); font-size: var(--fs-micro);   line-height: var(--lh-micro);   letter-spacing: var(--ls-micro); text-transform: uppercase; color: var(--ink-3); }
+
+.t-num     { font-family: var(--font-mono); font-weight: var(--w-medium); font-feature-settings: "tnum" 1; letter-spacing: -0.01em; }
+.t-balance { font-family: var(--font-sans); font-weight: var(--w-extra);  font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: var(--ink); }

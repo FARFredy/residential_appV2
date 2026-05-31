@@ -1,0 +1,27 @@
+<!-- @dsCard group="Colors" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:24px 28px;color:var(--ink)}
+  .row{display:flex;gap:14px}
+  .sw{flex:1;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--hairline)}
+  .chip{height:72px}
+  .info{padding:8px 10px}
+  .name{font-size:13px;font-weight:600}
+  .hex{font-family:var(--font-mono);font-size:11px;color:var(--ink-2);margin-top:2px}
+  .note{flex:1.4;display:flex;align-items:center;color:var(--ink-2);font-size:13px;line-height:1.45;padding:0 4px}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw"><div class="chip" style="background:var(--clay)"></div><div class="info"><div class="name">clay</div><div class="hex">#D9633C</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--clay-strong)"></div><div class="info"><div class="name">clay-strong</div><div class="hex">#BE4F2C</div></div></div>
+    <div class="sw"><div class="chip" style="background:var(--clay-soft)"></div><div class="info"><div class="name">clay-soft</div><div class="hex">#FAE9E0</div></div></div>
+    <div class="note">Terracota de acento. Un solo realce por vista — green lidera, clay puntúa.</div>
+  </div>
+</body>
+</html>

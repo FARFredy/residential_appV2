@@ -1,0 +1,36 @@
+<!-- @dsCard group="Type" -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  html,body{margin:0}
+  body{background:var(--surface);font-family:var(--font-sans);padding:28px 32px;color:var(--ink)}
+  .wrap{display:flex;align-items:flex-end;gap:40px;flex-wrap:wrap}
+  .big{font-family:var(--font-sans);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;font-size:48px;color:var(--ink)}
+  .big .cur{color:var(--ink-3);font-weight:600;font-size:26px;margin-right:6px}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .meta{font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
+  table{border-collapse:collapse;font-family:var(--font-mono);font-size:14px;color:var(--ink)}
+  td{padding:3px 0;text-align:right}
+  td.lbl{text-align:left;color:var(--ink-2);padding-right:28px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="col">
+      <span class="meta">Balance · sans tabular</span>
+      <div class="big"><span class="cur">$</span>450.000</div>
+    </div>
+    <div class="col">
+      <span class="meta">Datos · JetBrains Mono tnum</span>
+      <table>
+        <tr><td class="lbl">Cuota marzo</td><td>$ 450.000</td></tr>
+        <tr><td class="lbl">Parqueadero</td><td>$ 80.000</td></tr>
+        <tr><td class="lbl">Intereses mora</td><td>$ 12.300</td></tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
